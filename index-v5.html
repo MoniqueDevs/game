@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nosso Cantinho</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;overflow:hidden;background:#1d1830;color:#f8f2ff}
+canvas{display:block}
+.box{position:fixed;background:#2b2342ee;border:1px solid #ffffff22;border-radius:14px;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{background:#4b3d72;color:#fff;border:0;border-radius:9px;padding:8px 11px;cursor:pointer}
+button:hover,button:focus-visible{background:#e0608f}
+#bar{bottom:10px;left:50%;transform:translateX(-50%);justify-content:center;width:max-content;max-width:96vw}
+#tv{top:10px;left:10px;max-width:96vw}
+#painel{top:64px;right:10px;width:290px;max-height:65vh;overflow:auto;display:none}
+#menu{display:none;width:170px;z-index:3}
+#balao{position:fixed;background:#fff;color:#241c38;padding:9px 13px;border-radius:16px;max-width:220px;transform:translate(-50%,-100%);display:none;pointer-events:none}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+input[type=text]{flex:1;padding:8px;border-radius:8px;border:0}
+.sw{width:24px;height:24px;border-radius:50%;padding:0}
+h3{margin:4px 0;width:100%;font-size:15px}
+#aviso{position:fixed;top:112px;left:10px;max-width:320px;font-size:13px;display:none}
+#yt{position:fixed;inset:8% 8%;display:none;flex-direction:column;z-index:5}#yt input{flex:none;width:100%}#ytq{flex:1;width:100%;min-height:0}#ytq iframe{width:100%;height:100%}
+#rede{top:60px;left:10px;font-size:13px;max-width:96vw}#rede input{width:110px;flex:none}a{color:#ffb3cf}
+
+#baralho-btn{background:#d94878}
+#baralho-btn:hover{background:#ff5c92}
+#mesa-pife{position:fixed;inset:3% 3%;display:none;flex-direction:column;gap:10px;background:radial-gradient(circle at 50% 45%,#1d6b47 0%,#124a31 65%,#0a2e1e 100%);border:6px solid #6b432c;box-shadow:0 20px 60px #000c,inset 0 0 40px #0008;border-radius:28px;padding:14px 18px;z-index:10;color:#fff}
+.pf-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pf-title{font-weight:800;font-size:17px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;text-shadow:0 2px 4px #0006}
+.pf-badge{background:#00000055;border:1px solid #ffffff33;padding:4px 10px;border-radius:99px;font-size:12px}
+.pf-info{background:#00000066;padding:6px 14px;border-radius:12px;font-size:13px;text-align:center;min-height:30px;display:flex;align-items:center;justify-content:center;flex:1;min-width:200px}
+.pf-body{display:flex;flex:1;gap:14px;min-height:0;align-items:stretch}
+.pf-table-col{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.pf-center{display:flex;align-items:center;justify-content:center;gap:28px;flex:1;flex-wrap:wrap;padding:8px 0}
+.pf-pile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.pf-pile small{font-size:11px;opacity:.9;background:#0005;padding:2px 8px;border-radius:99px}
+.pf-opp{display:flex;justify-content:center;align-items:center;gap:4px;min-height:64px;padding:4px 0}
+.pf-hand-wrap{display:flex;flex-direction:column;gap:8px;align-items:center}
+.pf-hand{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;min-height:110px;padding:6px 0}
+.carta{width:66px;height:96px;background:linear-gradient(145deg,#fff 0%,#f5f0e8 100%);border-radius:10px;color:#1d1820;box-shadow:0 5px 12px #0007;border:2px solid #e2d9cb;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;font-weight:800;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s;position:relative;user-select:none}
+.carta.vermelha{color:#c91f37}
+.carta.sel{transform:translateY(-16px) scale(1.04);box-shadow:0 14px 24px #0009;border-color:#ffd04a}
+.carta:hover{transform:translateY(-8px)}
+.carta.sel:hover{transform:translateY(-16px) scale(1.04)}
+.carta.drag-over{outline:3px dashed #ffd04a;transform:translateY(-12px) scale(1.04)}
+.carta.dragging{opacity:.45;transform:scale(.95)}
+.carta .c-top{font-size:14px;line-height:1;display:flex;align-items:center;gap:2px}
+.carta .c-mid{font-size:28px;text-align:center;line-height:1}
+.carta .c-bot{font-size:12px;line-height:1;align-self:flex-end;transform:rotate(180deg);display:flex;align-items:center;gap:2px}
+.carta.verso{background:repeating-linear-gradient(45deg,#7d1c3c,#7d1c3c 6px,#9e2850 6px,#9e2850 12px);border:3px solid #fff;color:transparent}
+.carta.verso::after{content:'♥';color:#ffffff44;font-size:26px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.carta.mini{width:38px;height:56px;border-radius:6px;padding:0;margin:0 -8px}
+.carta.mini::after{font-size:14px}
+.carta.vazia{background:#00000028;border:2px dashed #ffffff55;color:#ffffff88;justify-content:center;align-items:center;font-size:11px;text-align:center}
+.pf-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.pf-move-box{display:flex;gap:5px;align-items:center;background:#00000044;padding:3px 7px;border-radius:10px}
+.pf-btn{background:#2b2342;border:1px solid #ffffff33;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px}
+.pf-btn:hover:not(:disabled){background:#e0608f}
+.pf-btn:disabled{opacity:.45;cursor:not-allowed}
+.pf-btn.bater{background:linear-gradient(135deg,#f5b82e,#e07a22);color:#231300;border:0}
+
+.pf-side{width:300px;max-width:36vw;display:flex;flex-direction:column;gap:10px;min-height:0}
+.pf-music,.pf-chat{background:#0f1722d9;border:1px solid #ffffff2b;border-radius:18px;padding:11px;display:flex;flex-direction:column;gap:7px;box-shadow:inset 0 0 18px #0006}
+.pf-music-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pf-music-name{font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:120px}
+.pf-music input[type=text]{flex:1;min-width:120px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff29;background:#1b152b;color:#fff;font-size:11px}
+.pf-music input[type=range]{width:72px;accent-color:#ff5c92}
+.pf-chat{flex:1;min-height:0}
+.pf-chat-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;padding-bottom:6px;border-bottom:1px solid #ffffff1f}
+.pf-chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;min-height:110px}
+.pf-msg{background:#ffffff14;border-radius:11px;padding:7px 10px;font-size:12px;line-height:1.35;word-break:break-word}
+.pf-msg.eu{background:#e0608f44;border:1px solid #ff9ec255;align-self:flex-end}
+.pf-msg.ela{background:#2b2342cc;border:1px solid #ffffff24;align-self:flex-start}
+.pf-msg small{display:block;font-size:10px;opacity:.75;margin-bottom:2px;font-weight:700}
+.pf-emoji-bar{display:none;flex-wrap:wrap;gap:4px;background:#181226;border:1px solid #ffffff24;border-radius:10px;padding:6px}
+.pf-emoji-btn{background:#2e2446;padding:4px 7px;font-size:16px;border-radius:8px}
+.pf-chat-form{display:flex;gap:5px;align-items:center}
+.pf-chat-form input{flex:1;min-width:0;padding:8px 9px;border-radius:9px;border:1px solid #ffffff29;background:#1b152b;color:#fff;font-size:12px}
+
+.pf-sfx{background:#0f1722d9;border:1px solid #ffffff2b;border-radius:18px;padding:10px 11px;display:flex;flex-direction:column;gap:7px;box-shadow:inset 0 0 18px #0006}
+.pf-sfx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pf-sfx-btn{background:#2a2040;border:1px solid #ffffff2e;padding:7px 6px;border-radius:10px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px}
+.pf-sfx-btn:hover{background:#e0608f}
+.pf-sfx-btn.pulse{animation:sfxPulse .35s ease}
+@keyframes sfxPulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+@media(max-width:860px){.pf-body{flex-direction:column}.pf-side{width:100%;max-width:none;max-height:240px}}
+
+#qse-btn{background:#9b5de5}
+#qse-btn:hover{background:#b57aff}
+#mesa-qse{position:fixed;inset:5% 6%;display:none;flex-direction:column;gap:12px;background:linear-gradient(155deg,#251b3d 0%,#181229 100%);border:3px solid #9b5de5;box-shadow:0 22px 60px #000c;border-radius:24px;padding:18px;z-index:12;color:#fff}
+.qse-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qse-title{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.qse-badge{background:#ffffff1a;border:1px solid #ffffff30;padding:4px 10px;border-radius:99px;font-size:12px}
+.qse-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.qse-card{background:#00000044;border:1px solid #ffffff22;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.qse-word-box{background:#ffffff12;border:2px dashed #ff9ec288;border-radius:16px;padding:16px;text-align:center}
+.qse-word{font-size:26px;font-weight:900;letter-spacing:.5px;color:#ffd0e6;margin:6px 0}
+.qse-hints{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.qse-hint-item{background:#ffffff14;padding:8px 10px;border-radius:10px}
+.qse-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qse-card input,.qse-card select{flex:1;min-width:140px;padding:9px 11px;border-radius:10px;border:1px solid #ffffff2b;background:#161126;color:#fff;font-size:13px}
+.qse-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.qse-msg{background:#ffffff14;padding:8px 10px;border-radius:10px;font-size:12px}
+@media(max-width:820px){.qse-grid{grid-template-columns:1fr}}
+
+
+#gartic-btn{background:#ff7b00}
+#gartic-btn:hover{background:#ff952e}
+#mesa-gartic{position:fixed;inset:4% 5%;display:none;flex-direction:column;gap:12px;background:linear-gradient(155deg,#231a3a 0%,#151026 100%);border:3px solid #ff7b00;box-shadow:0 22px 60px #000c;border-radius:24px;padding:16px;z-index:13;color:#fff}
+.gt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gt-title{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.gt-badge{background:#ffffff1a;border:1px solid #ffffff30;padding:4px 10px;border-radius:99px;font-size:12px}
+.gt-body{display:grid;grid-template-columns:1fr 310px;gap:14px;flex:1;min-height:0}
+.gt-board-col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.gt-canvas-wrap{flex:1;min-height:220px;background:#fff;border-radius:16px;overflow:hidden;border:3px solid #ffffff33;position:relative}
+#gt-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.gt-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#00000044;padding:8px 10px;border-radius:14px}
+.gt-color{width:26px;height:26px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer}
+.gt-color.ativo{outline:3px solid #ffd04a;transform:scale(1.12)}
+.gt-side{background:#00000044;border:1px solid #ffffff22;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.gt-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.gt-msg{background:#ffffff14;padding:7px 10px;border-radius:10px;font-size:12px;word-break:break-word}
+.gt-msg.acerto{background:#22b57355;border:1px solid #6ef2b4;font-weight:700}
+.gt-form{display:flex;gap:6px}
+.gt-form input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #ffffff2b;background:#161126;color:#fff;font-size:13px}
+@media(max-width:860px){.gt-body{grid-template-columns:1fr}.gt-side{max-height:230px}}
+
+/* CONTAS_QUARTOS_SEGUIR_CSS_START */
+#conta-btn{background:#7c4dff}
+#conta-btn:hover{background:#9a6bff}
+#seguir-btn.ativo{background:#22b573}
+#modal-conta{position:fixed;inset:0;background:#00000099;display:none;align-items:center;justify-content:center;z-index:25;padding:14px}
+.conta-card{width:min(440px,96vw);background:#251d3b;border:1px solid #ffffff30;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px #000c}
+.conta-card h3{margin:0;font-size:17px}
+.conta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.conta-card input,.conta-card select{flex:1;min-width:140px;padding:9px 11px;border-radius:10px;border:1px solid #ffffff2b;background:#161126;color:#fff;font-size:13px}
+.conta-status{font-size:12px;color:#ffd0e6;background:#00000044;padding:8px 10px;border-radius:10px}
+.conta-list{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto}
+.conta-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff12;padding:8px 10px;border-radius:10px;font-size:12px}
+/* CONTAS_QUARTOS_SEGUIR_CSS_END */
+</style>
+</head>
+<body>
+<div id="tv" class="box">
+ <button data-tv="play">⏯ Play/Pause</button><button data-tv="canal">📺 Canal <span id="cn">1</span></button>
+ <button data-tv="zoom">🔍 Assistir TV em Tela Cheia</button><button id="porta">🚪 Abrir Porta</button><button id="abrirArq">📁 Arquivo do PC</button><input type="file" id="arq" accept="video/*,audio/*" hidden><button id="abrirYt">▶ YouTube</button>
+ <input type="text" id="tvurl" placeholder="Link MP4/WebM público" style="width:170px;flex:none"><button id="tvEnviar">📡 Enviar TV</button>
+</div>
+<div id="rede" class="box"><input type="text" id="fb" placeholder="URL Firebase"><input type="text" id="cod" placeholder="Código"><button id="criar">Criar Sala</button><button id="entrar">Entrar</button><span id="st">Offline</span></div>
+<div id="aviso" class="box"></div>
+<div id="yt" class="box"><input type="text" id="yturl" placeholder="Cole o link do YouTube"><button id="ytok">Carregar</button><button id="ytx">✕ Fechar</button><span id="ytmsg">Alguns vídeos bloqueiam a incorporação.</span><div id="ytq"></div></div>
+<div id="bar" class="box">
+ <button data-a="falar">💬 Falar</button><button data-a="beijar">💋 Beijar</button><button data-a="abracar">🤗 Abraçar</button>
+ <button data-a="rir">😂 Rir</button><button data-a="elogiar">✨ Elogiar</button>
+ <button data-p="inv">🎒 Inventário</button><button data-p="roupa">👚 Editor de Roupas</button>
+ <button id="baralho-btn">🃏 Baralho (Pife)</button>
+ <button id="qse-btn">🎭 Quem Sou Eu</button>
+ <button id="gartic-btn">🎨 Gartic</button>
+ <button id="conta-btn">👤 Conta</button>
+ <button id="seguir-btn">🧭 Seguir: OFF</button>
+</div>
+<div id="menu" class="box"></div>
+<div id="painel" class="box"></div>
+<div id="balao"></div>
+<div id="fade"></div>
+
+<div id="mesa-pife">
+ <div class="pf-top">
+  <div class="pf-title">🃏 Mesa de Pife / Cacheta <span class="pf-badge" id="pf-modo">Offline vs IA</span></div>
+  <div class="pf-info" id="pf-status">Clique em "Nova Partida" para embaralhar as cartas!</div>
+  <div style="display:flex;gap:6px">
+   <button class="pf-btn" id="pf-novo">🔄 Nova Partida</button>
+   <button class="pf-btn" id="pf-fechar">✕ Fechar Mesa</button>
+  </div>
+ </div>
+ <div class="pf-body">
+  <div class="pf-table-col">
+   <div class="pf-opp" id="pf-opp"></div>
+   <div class="pf-center">
+    <div class="pf-pile" id="pf-monte" title="Comprar do Monte">
+     <div class="carta verso"></div>
+     <small id="pf-monte-qtd">Monte (0)</small>
+    </div>
+    <div class="pf-pile" id="pf-lixo" title="Comprar do Lixo">
+     <div class="carta vazia" id="pf-lixo-carta">Lixo vazio</div>
+     <small>Lixo</small>
+    </div>
+   </div>
+   <div class="pf-hand-wrap">
+    <div class="pf-actions">
+     <button class="pf-btn" id="pf-ord-val">123 Ordenar Valor</button>
+     <button class="pf-btn" id="pf-ord-nai">♠ Ordenar Naipe</button>
+     <div class="pf-move-box">
+      <button class="pf-btn" id="pf-esq" disabled>◀ Mover</button>
+      <button class="pf-btn" id="pf-dir" disabled>Mover ▶</button>
+     </div>
+     <button class="pf-btn" id="pf-descartar" disabled>⬇ Descartar Selecionada</button>
+     <button class="pf-btn bater" id="pf-bater" disabled>🏆 Bater (Pife!)</button>
+    </div>
+    <div class="pf-hand" id="pf-hand"></div>
+   </div>
+  </div>
+  <div class="pf-side">
+   <section class="pf-music" aria-label="Música da mesa">
+    <div class="pf-chat-head"><span>🎵 Música da Mesa</span><span class="pf-music-name" id="pf-music-name">Sem música</span></div>
+    <div class="pf-music-row">
+     <button type="button" class="pf-btn" id="pf-music-file-btn">📁 MP3/Áudio</button>
+     <input type="file" id="pf-music-file" accept="audio/*" hidden>
+     <button type="button" class="pf-btn" id="pf-music-toggle">▶ Tocar</button>
+     <input type="range" id="pf-music-vol" min="0" max="1" step="0.05" value="0.45" title="Volume">
+    </div>
+    <div class="pf-music-row">
+     <input type="text" id="pf-music-url" placeholder="Link direto de áudio (.mp3/.ogg)">
+     <button type="button" class="pf-btn" id="pf-music-url-btn">Usar</button>
+    </div>
+   </section>
+   <section class="pf-sfx" aria-label="Efeitos sonoros da mesa">
+    <div class="pf-chat-head"><span>🔊 Sons de Jogo &amp; Mesa</span><small>Mesa &amp; Sala</small></div>
+    <div class="pf-sfx-grid">
+     <button type="button" class="pf-sfx-btn" data-sfx="busina" title="Tocar buzina">📣 Busina</button>
+     <button type="button" class="pf-sfx-btn" data-sfx="palmas" title="Tocar palmas">👏 Palmas</button>
+     <button type="button" class="pf-sfx-btn" data-sfx="risadas" title="Tocar risadas">😂 Risadas</button>
+     <button type="button" class="pf-sfx-btn" data-sfx="carta" title="Som de puxar/virar carta">🃏 Carta</button>
+     <button type="button" class="pf-sfx-btn" data-sfx="moeda" title="Som de moeda/ponto de jogo">🪙 Moeda</button>
+     <button type="button" class="pf-sfx-btn" data-sfx="vitoria" title="Fanfarra de vitória">🏆 Vitória</button>
+    </div>
+    <div class="pf-bgm-bar">
+     <button type="button" class="pf-btn" id="pf-bgm-toggle">🎮 BGM Game: OFF</button>
+     <button type="button" class="pf-btn" id="pf-bgm-tema">🎼 Trocar Tema</button>
+     <span class="pf-bgm-badge" id="pf-bgm-nome">Taverna 8-bit</span>
+    </div>
+   </section>
+   <aside class="pf-chat" aria-label="Chat da mesa">
+    <div class="pf-chat-head"><span>💬 Chat da Mesa</span><small id="pf-chat-sub">IA / Local</small></div>
+    <div class="pf-chat-msgs" id="pf-chat-msgs"></div>
+    <div class="pf-emoji-bar" id="pf-emoji-bar"></div>
+    <div class="pf-chat-form">
+     <button type="button" class="pf-btn" id="pf-emoji-toggle" title="Emojis">😊</button>
+     <input type="text" id="pf-chat-in" placeholder="Digite para conversar..." maxlength="140">
+     <button type="button" class="pf-btn" id="pf-chat-send">Enviar</button>
+    </div>
+   </aside>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const $=s=>document.querySelector(s), T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z), rnd=(a,b)=>a+Math.random()*(b-a);
+const ren=new T.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;
+document.body.prepend(ren.domElement);
+const scene=new T.Scene();scene.background=new T.Color('#1d1830');
+const cam=new T.PerspectiveCamera(50,innerWidth/innerHeight,.1,100);cam.position.set(0,3,6);
+const look=V(0,1,0);
+onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
+scene.add(new T.HemisphereLight('#fff3e6','#4a3b66',.75));
+const sol=new T.DirectionalLight('#ffe2bd',.55);sol.position.set(4,7,6);sol.castShadow=true;
+Object.assign(sol.shadow.camera,{left:-8,right:40,top:8,bottom:-8});sol.shadow.mapSize.set(2048,1024);scene.add(sol);
+
+const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.75});
+function mesh(geo,c,x,y,z,p=scene){const m=new T.Mesh(geo,c.isMaterial?c:mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>mesh(new T.SphereGeometry(r,24,18),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,20),c,x,y,z,p);
+
+const pisos=[],portas=[];
+function comodo(x,parede,chao){
+ pisos.push(box(10,.1,8,chao,x,-.05,0));
+ box(10,3.6,.1,parede,x,1.8,-4.05);box(.1,3.6,8,parede,x-5.05,1.8,0);box(.1,3.6,8,parede,x+5.05,1.8,0);
+ const pivo=new T.Group();pivo.position.set(x+3,0,-3.95);scene.add(pivo);
+ const folha=box(1.2,2.4,.08,'#a9714b',.6,1.2,0,pivo);ball(.06,'#f2c14e',1.05,1.15,.08,pivo);
+ box(1.36,2.5,.04,'#2a1d18',x+3.6,1.25,-3.98);folha.userData.porta=true;portas.push(pivo);
+ const l=new T.PointLight('#ffb978',.6,9);l.position.set(x-3,2.6,-1);scene.add(l);
+}
+comodo(0,'#d9c6e8','#9a6b50');comodo(30,'#b9d8d3','#6f4e63');
+box(.9,.4,2.6,'#5f7fbf',-4.5,.3,0);box(.3,1,2.6,'#5f7fbf',-4.85,.6,0);
+[-1.4,1.4].forEach(z=>box(.9,.7,.25,'#4d69a3',-4.5,.4,z));
+[-.6,.6].forEach(z=>box(.2,.45,.6,'#f2a6c0',-4.65,.7,z));
+cyl(1.7,1.7,.02,'#f0d9c8',-.5,.01,0);box(3.6,.45,.5,'#4a3347',-1,.25,-3.7);
+cyl(.22,.17,.4,'#e8e1d5',1.6,.2,-3.5);for(let i=0;i<9;i++)ball(.2,'#4f9a62',1.6+rnd(-.2,.2),.6+i*.06,-3.5+rnd(-.2,.2));
+box(.04,1.4,2,'#fff',4.99,2,0);box(.05,1.25,1.85,new T.MeshBasicMaterial({color:'#8fd0ff'}),4.98,2,0);
+[['#f2a65a',-1],['#e0608f',0],['#7ac7a8',1]].forEach(([c,i])=>box(.04,.6,.45,c,-4.98,2.3,i*.7));
+const mesaJogos=cyl(1,1,.1,'#7a4a32',30,.85,0);mesaJogos.userData.mesa=true;cyl(.12,.3,.85,'#4a2d20',30,.42,0);
+[-1,1].forEach(s=>{const x=30+s*1.45;box(.6,.1,.6,'#c95d7c',x,.5,0);box(.1,.8,.6,'#c95d7c',x+s*.3,.95,0);
+ [-.23,.23].forEach(a=>[-.23,.23].forEach(b=>box(.07,.48,.07,'#432b36',x+a,.24,b)))});
+for(let i=0;i<8;i++)box(.18,.012,.26,'#fff',30,.91+i*.012,0);
+[-.55,-.3,.3,.55].forEach((x,i)=>{const c=box(.18,.01,.26,'#fff',30+x,.91,.35);c.rotation.y=x*.6;box(.07,.012,.07,i%2?'#d33':'#222',30+x,.912,.35).rotation.y=.8});
+[1.5,2.3].forEach(y=>{box(3,.08,.4,'#6b4332',29,y,-3.8);for(let i=0;i<8;i++)box(.22,rnd(.3,.6),.32,`hsl(${i*47+y*60},60%,60%)`,27.8+i*.33,y+.3,-3.8)});
+
+const tvc=document.createElement('canvas');tvc.width=640;tvc.height=360;const g=tvc.getContext('2d'),tvTex=new T.CanvasTexture(tvc);
+box(3.35,1.95,.08,'#15121c',-1,1.95,-3.97);
+const tela=mesh(new T.PlaneGeometry(3.2,1.8),new T.MeshBasicMaterial({map:tvTex}),-1,1.95,-3.92);
+let canal=0,tocando=true,tvT=0,tvZoom=false,sala=0,ac,an,passo=0;const freq=new Uint8Array(32);
+function audio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=64;an.connect(ac.destination)}
+setInterval(()=>{if(!ac||canal!==1||midias[1].v.src||!tocando||sala)return;const n=[523,659,784,659,587,698,880,698,494,587,784,587][passo%12];
+ [n,passo%4?0:n/4].forEach(f=>{if(!f)return;const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;
+ v.gain.setValueAtTime(.09,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);o.connect(v);v.connect(an);o.start();o.stop(ac.currentTime+.4)});passo++},260);
+function txt(s,x,y,tam,c='#fff'){g.fillStyle=c;g.font=`bold ${tam}px system-ui`;g.textAlign='center';g.fillText(s,x,y)}
+function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+const midias=[0,1,2].map(i=>{
+  const v=document.createElement('video');
+  v.loop=v.playsInline=true;
+  v.crossOrigin='anonymous';
+  v.onerror=()=>{if(v.src.startsWith('blob:'))avisar('Formato não suportado. Tente MP4, WebM ou MP3.');v.removeAttribute('src')};
+  if(location.protocol!=='file:')v.src=`./assets/tv${i+1}.${i===1?'mp3':'mp4'}`;
+  const tx=new T.VideoTexture(v);
+  return{v,tx};
+});
+function avisar(s){const a=$('#aviso');a.textContent=s;a.style.display='block';clearTimeout(a.t);a.t=setTimeout(()=>a.style.display='none',6000)}
+function sincMidia(){
+  midias.forEach(({v},i)=>{
+    const on=i===canal&&tocando&&!sala&&$('#yt').style.display!=='flex';
+    if(on&&v.src&&v.paused)v.play().catch(()=>{});
+    else if(!on&&!v.paused)v.pause();
+  });
+  const{v,tx}=midias[canal];
+  const m=v.src&&v.videoWidth?tx:tvTex;
+  if(tela.material.map!==m){tela.material.map=m;tela.material.needsUpdate=true;}
+}
+function enviarVideoSala(url,canalNovo=canal){
+  const limpo=(url||'').trim();
+  if(!limpo||limpo.startsWith('blob:'))return avisar('Para o outro ver, usa um link MP4/WebM público.');
+  if(!net.on)return avisar('Conecte-se a uma sala online para sincronizar a TV.');
+  aplicarVideoSala({tipo:'tv_video',url:limpo,canal:canalNovo,tocando:true});
+  net.evento({tipo:'tv_video',url:limpo,canal:canalNovo,tocando:true,id:`${Date.now()}-${Math.random().toString(36).slice(2,7)}`});
+}
+function aplicarVideoSala(d){
+  if(!d||d.tipo!=='tv_video')return;
+  if(typeof d.canal==='number'){canal=d.canal;$('#cn').textContent=canal+1;}
+  tocando=d.tocando!==false;
+  const item=midias[canal];
+  if(item&&d.url&&item.v.src!==d.url){
+    item.v.crossOrigin='anonymous';
+    item.v.src=d.url;
+    item.v.load();
+  }
+  sincMidia();
+}
+ function desenhaTV(){
+ const t=tvT;
+ if(canal===0){g.fillStyle='#8fd8ff';g.fillRect(0,0,640,360);circ(550,70,40,'#ffd84d');circ(150,420,190,'#6cc46c');circ(480,440,220,'#55ad60');
+  [[200,'#f59b42','Bolinha'],[430,'#b07cf0','Pipoca']].forEach(([x,c,n],i)=>{const y=215-Math.abs(Math.sin(t*3+i*1.5))*25;
+   circ(x-35,y-42,18,c);circ(x+35,y-42,18,c);circ(x,y,55,c);[-18,18].forEach(d=>{circ(x+d,y-10,11,'#fff');circ(x+d,y-10,5,'#222')});circ(x,y+20,6+Math.abs(Math.sin(t*9))*7,'#722');txt(n,x,y-75,18,'#234')});
+  const f=['Bolinha: Pipoca, você viu o céu hoje?','Pipoca: Vi! Parece algodão-doce!','Bolinha: Vamos subir o morro juntos?','Pipoca: Só se tiver lanche!'];
+  g.fillStyle='#000a';g.fillRect(30,300,580,42);txt(f[Math.floor(t/3)%4],320,328,22)}
+ else if(canal===1){g.fillStyle='#160d2b';g.fillRect(0,0,640,360);if(an)an.getByteFrequencyData(freq);
+  for(let i=0;i<24;i++){const h=20+(ac&&tocando?freq[i]*.8:60+50*Math.sin(t*4+i*.7));g.fillStyle=`hsl(${i*15+t*60},90%,62%)`;g.fillRect(20+i*25,320-h,19,h)}
+  txt('♪ Clipe: Luzes da Cidade ♪',320,55,30);if(!ac)txt('Clique na tela do jogo para ligar o som',320,90,18)}
+ else{g.fillStyle='#10355c';g.fillRect(0,0,640,360);g.fillStyle='#e0445a';g.fillRect(0,0,640,55);txt('JORNAL DO CANTINHO',320,38,28);
+  const n=[['Polvos têm','três corações'],['O mel pode durar','por muitos anos'],['Um dia em Vênus é','mais longo que seu ano'],['Lontras dormem','de patas dadas']][Math.floor(t/5)%4];
+  txt('Você sabia?',320,125,24,'#ffd84d');txt(n[0],320,185,36);txt(n[1],320,232,36);g.fillStyle='#000';g.fillRect(0,305,640,40);
+  txt('Previsão do cantinho: 100% de chance de abraços hoje',900-(t*90)%1200,332,22)}
+ if(!tocando){g.fillStyle='#0008';g.fillRect(0,0,640,360);txt('❚❚ Pausado',320,190,44)}
+ tvTex.needsUpdate=true}
+
+function estampa(cor,tipo){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=cor;x.fillRect(0,0,256,256);
+ const dot=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ for(let i=0;i<64;i++){const a=(i%8)*32+16+(i>>3&1)*10,b=(i>>3)*32+16;
+  if(tipo==='floral'&&i%2){for(let k=0;k<5;k++)dot(a+9*Math.cos(k*1.26),b+9*Math.sin(k*1.26),6,'#fff');dot(a,b,5,'#ffce3a')}
+  if(tipo==='coracoes'&&i%2){x.font='24px serif';x.fillStyle='#fff';x.fillText('♥',a-8,b+8)}
+  if(tipo==='geometrica'){x.fillStyle=i%3?'#ffffff55':'#00000040';x.beginPath();x.moveTo(a-16,b+16);x.lineTo(a,b-16);x.lineTo(a+16,b+16);x.fill()}
+  if(tipo==='tiedye'&&i<12){x.strokeStyle=`hsla(${i*40},90%,65%,.75)`;x.lineWidth=13;x.beginPath();x.arc(128,128,12+i*14,0,7);x.stroke()}}
+ if(tipo==='neon')['#0ff','#f0f','#ff0'].forEach((f,i)=>{x.fillStyle=f;for(let y=i*20;y<256;y+=60)x.fillRect(0,y,256,7)});
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,1);return t}
+function vestir(p){if(p.blusa.map)p.blusa.map.dispose();p.blusa.map=estampa(p.cor,p.tipo);p.blusa.needsUpdate=true;pintarGLB(p)}
+function pintarGLB(p){if(!p.glb)return;p.glb.mats.forEach(m=>{if(m.map)m.map.dispose();m.map=estampa(p.cor,p.tipo);m.map.flipY=false;m.color.set('#fff');m.needsUpdate=true});
+ if(p.glb.anel)p.glb.anel.material.color.set(p.cor)}
+
+function garota(nome,x,cor,cabelo,pele,calca,tipo){
+ const r=new T.Group();r.position.set(x,0,.5);scene.add(r);
+ const p={nome,r,cor,tipo,blusa:mat('#fff'),inv:{},pernas:[],bracos:[],fase:0};
+ const corpo=p.corpo=new T.Group();r.add(corpo);
+ const esc=(m,sx,sy,sz)=>(m.scale.set(sx,sy,sz),m);
+ esc(ball(.17,calca,0,.92,0,corpo),1,.8,.75);
+ esc(cyl(.17,.12,.3,p.blusa,0,1.12,0,corpo),1,1,.72);esc(cyl(.13,.17,.18,p.blusa,0,1.36,0,corpo),1.2,1,.75);
+ [-.07,.07].forEach(a=>ball(.065,p.blusa,a,1.3,.075,corpo));
+ cyl(.045,.05,.1,pele,0,1.49,0,corpo);
+ const h=p.cabeca=new T.Group();h.position.y=1.66;corpo.add(h);
+ esc(ball(.15,pele,0,0,0,h),.95,1.08,.95);
+ const capa=mesh(new T.SphereGeometry(.165,24,16,0,Math.PI*2,0,1.25),cabelo,0,.015,-.008,h);capa.rotation.x=-.3;
+ esc(ball(.17,cabelo,0,-.18,-.11,h),1.05,2,.55);
+ [-.14,.14].forEach(a=>esc(ball(.055,cabelo,a,-.14,0,h),.8,3.4,1));
+ p.olhos=[-.052,.052].map(a=>{const o=new T.Group();o.position.set(a,.015,.136);h.add(o);esc(ball(.025,'#fff',0,0,0,o),1,.8,.4);ball(.012,'#3a2418',0,0,.012,o);box(.052,.008,.008,'#2a1810',0,.025,.008,o);return o});
+ esc(ball(.015,pele,0,-.025,.145,h),.8,1,1);
+ p.boca=mesh(new T.TorusGeometry(.03,.008,8,16,Math.PI),'#c2415f',0,-.062,.137,h);p.boca.rotation.z=Math.PI;
+ p.blush=[-.085,.085].map(a=>{const m=ball(.024,new T.MeshBasicMaterial({color:'#ff6f91',transparent:true,opacity:.25}),a,-.035,.12,h);m.scale.z=.3;return m});
+ [-1,1].forEach(s=>{
+  const q=new T.Group();q.position.set(s*.09,.9,0);corpo.add(q);cyl(.08,.055,.43,calca,0,-.21,0,q);
+  const j=new T.Group();j.position.y=-.43;q.add(j);cyl(.055,.038,.42,calca,0,-.21,0,j);box(.09,.07,.2,'#f4f0ee',0,-.435,.04,j);p.pernas.push([q,j]);
+  const o=new T.Group();o.position.set(s*.2,1.4,0);corpo.add(o);ball(.055,p.blusa,0,0,0,o);cyl(.047,.035,.28,p.blusa,0,-.14,0,o);
+  const c=new T.Group();c.position.y=-.28;o.add(c);cyl(.034,.025,.26,pele,0,-.13,0,c);ball(.035,pele,0,-.28,0,c);p.bracos.push([o,c,s])});
+ r.traverse(m=>m.userData.p=p);vestir(p);return p}
+let eu=garota('Luna',-.8,'#e0608f','#3b2217','#eab69a','#38497a','coracoes');
+let ela=garota('Maya',.8,'#3fae9f','#a8492c','#f6caae','#2d2a3a','floral');
+
+function carregarGLB(p,url){if(!T.GLTFLoader)return;new T.GLTFLoader().load(url,g=>{try{
+ const m=g.scene,h=new T.Box3().setFromObject(m).getSize(V(0,0,0)).y;if(!h)throw 0;m.scale.multiplyScalar(1.75/h);m.position.y-=new T.Box3().setFromObject(m).min.y;
+ const G={mats:[],ossos:[],mixer:new T.AnimationMixer(m),acoes:{},atual:null};
+ m.traverse(o=>{o.userData.p=p;if(o.isBone){const t=/head/i.test(o.name)&&!/end|top/i.test(o.name)?'cab':/spine|chest/i.test(o.name)?'tronco':0;if(t&&!G.ossos.some(b=>b.t===t))G.ossos.push({o,t,q:o.quaternion.clone()})}
+  if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;const arr=[].concat(o.material).map(x=>{if(!/blusa|shirt|top|torso/i.test(x.name+' '+o.name))return x;const c=x.clone();G.mats.push(c);return c});o.material=Array.isArray(o.material)?arr:arr[0]});
+ const nomes={idle:/idle|parad/i,walk:/walk|andar/i,abracar:/hug|abra/i,beijar:/kiss|beij/i,rir:/laugh|rir/i,falar:/talk|fala/i,elogiar:/clap|cheer|elog/i,presente:/happy|present/i};
+ for(const k in nomes){const c=g.animations.find(a=>nomes[k].test(a.name));if(c)G.acoes[k]=G.mixer.clipAction(c)}
+ p.corpo.visible=false;p.r.add(m);p.glb=G;
+ if(!G.mats.length){G.anel=mesh(new T.TorusGeometry(.32,.025,8,32),new T.MeshBasicMaterial(),0,.03,0,p.r);G.anel.rotation.x=Math.PI/2;avisar(p.nome+': GLB sem material "blusa"; a cor aparece no anel aos pés.')}
+ pintarGLB(p)}catch(e){avisar(p.nome+': GLB inválido, usando modelo simples.')}},undefined,()=>avisar(p.nome+': GLB não carregado, usando modelo simples.'))}
+function animar(p,dt){const G=p.glb;if(!G)return;const nome=ato?ato.tipo:p.anda?'walk':'idle',a=G.acoes[nome]||G.acoes[p.anda?'walk':'idle']||null;
+ if(a!==G.atual){if(G.atual)G.atual.fadeOut(.25);if(a)a.reset().fadeIn(.25).play();G.atual=a}
+ G.ossos.forEach(b=>b.o.quaternion.copy(b.q));G.mixer.update(dt);
+ const k=ato?Math.max(0,Math.min(1,ato.t*2,(ato.dur-ato.t)*2)):0,bj=nome==='beijar',ab=nome==='abracar';
+ G.ossos.forEach(b=>{b.q.copy(b.o.quaternion);if(b.t==='tronco'&&(bj||ab))b.o.rotateX((bj?.035:.06)*k);if(b.t==='cab'){if(bj)b.o.rotateZ(.22*k);if(ab)b.o.rotateZ((p===eu?.2:-.2)*k)}})}
+carregarGLB(eu,'./assets/char1.glb');carregarGLB(ela,'./assets/char2.glb');
+
+const ITENS={rosa:'🌹 Rosa Vermelha',buque:'💐 Buquê',choco:'🍫 Chocolate',anel:'💍 Anel',pelucia:'🧸 Pelúcia',carta:'💌 Carta de Amor'};
+Object.assign(eu.inv,{rosa:3,buque:1,choco:2,anel:1,pelucia:1,carta:1});
+let naMao=null;
+function item3D(id){const k=new T.Group();
+ const flor=(x,c)=>{cyl(.008,.008,.3,'#2f7d3b',x,0,0,k);ball(.045,c,x,.17,0,k)};
+ if(id==='rosa')flor(0,'#d5143a');
+ if(id==='buque'){['#d5143a','#ff8fb1','#ffd84d','#fff','#b07cf0'].forEach((c,i)=>flor((i-2)*.04,c));cyl(.11,.02,.18,'#f3e3c8',0,-.08,0,k)}
+ if(id==='choco'){box(.2,.14,.05,'#5a2f1c',0,0,0,k);box(.21,.04,.055,'#e0608f',0,0,0,k)}
+ if(id==='anel'){box(.09,.06,.09,'#8b1e3f',0,0,0,k);mesh(new T.TorusGeometry(.035,.009,8,20),'#ffd04a',0,.065,0,k);ball(.016,'#bff4ff',0,.105,0,k)}
+ if(id==='pelucia'){const c='#b98252';ball(.09,c,0,0,0,k);ball(.065,c,0,.13,0,k);[-.05,.05].forEach(a=>{ball(.027,c,a,.19,0,k);ball(.04,c,a*1.8,-.03,.03,k);ball(.008,'#111',a*.5,.14,.062,k)})}
+ if(id==='carta'){box(.22,.15,.015,'#fff4e8',0,0,0,k);ball(.025,'#d5143a',0,0,.01,k)}
+ return k}
+const parts=[],sprites={};
+function emo(e){if(!sprites[e]){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,32,36);sprites[e]=new T.CanvasTexture(c)}return sprites[e]}
+function chuva(e,pos,n=16){for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map:emo(e),transparent:true,depthWrite:false}));s.position.set(pos.x+rnd(-.4,.4),pos.y+rnd(-.4,.2),pos.z+rnd(-.2,.3));s.scale.setScalar(rnd(.08,.17));scene.add(s);parts.push({s,v:rnd(.25,.7),t:rnd(2,3.2)})}}
+
+let destino=null,pend=null,ato=null,fala=null;
+const DIST={beijar:.5,abracar:.62,rir:1,elogiar:1,falar:1.1,presente:.75};
+function agir(tipo,item){if(ato&&ato.tipo==='falar')fechar();if(ato||pend||saindo)return;tvZoom=false;audio();$('#menu').style.display='none';
+ const d=eu.r.position.clone().sub(ela.r.position).setY(0);if(d.length()<.01)d.set(-1,0,0);
+ d.z*=.3;d.normalize();destino=ela.r.position.clone().addScaledVector(d,DIST[tipo]);limitar(destino);pend={tipo,item}}
+function iniciar(){const{tipo,item}=pend;pend=null;
+ const D=DIST[tipo],d=eu.r.position.clone().sub(ela.r.position).setY(0).normalize(),m=eu.r.position.clone().add(ela.r.position).multiplyScalar(.5),x=sala*30;
+ m.x=Math.max(x-(sala?4.2:3.3),Math.min(x+4.2,m.x));m.z=Math.max(-2.8,Math.min(3,m.z));
+ eu.r.position.copy(m).addScaledVector(d,D/2);ela.r.position.copy(m).addScaledVector(d,-D/2);
+ if(tipo==='presente'){eu.inv[item]--;if(!net.on)ela.inv[item]=(ela.inv[item]||0)+1}
+ net.evento({ato:tipo,item:item||'',p:[eu.r.position.x,eu.r.position.z,ela.r.position.x,ela.r.position.z]});
+ cena(tipo,item,eu,ela)}
+function cena(tipo,item,a,b){
+ a.r.rotation.y=Math.atan2(b.r.position.x-a.r.position.x,b.r.position.z-a.r.position.z);b.r.rotation.y=a.r.rotation.y+Math.PI;
+ ato={tipo,autor:a,t:0,dur:tipo==='presente'?5:tipo==='falar'?60:3.5};
+ const m=a.r.position.clone().add(b.r.position).multiplyScalar(.5);m.y=1.9;
+ if(tipo==='beijar'||tipo==='abracar')chuva('❤️',m,24);
+ if(tipo==='rir')chuva('😂',m,8);
+ if(tipo==='elogiar'){chuva('⭐',m);if(!net.on)dizer(b,'Aii, obrigada! Você que é incrível.')}
+ if(tipo==='presente'){if(naMao)naMao.parent.remove(naMao);naMao=item3D(item);naMao.position.set(0,1.22,.34);b.r.add(naMao);
+  chuva('❤️',b.r.position.clone().setY(1.7),30);dizer(b,item==='rosa'?'Uma rosa vermelha... Eu amei! 🥰':'Para mim? Que amor! 💕')}
+ if(tipo==='falar'&&a===eu)painel('chat')}
+function dizer(quem,s){fala={quem,t:4.5};$('#balao').textContent=quem.nome+': '+s}
+function responder(s){const q=s.toLowerCase();
+ if(/oi|olá|ola /.test(q))return'Oi, meu bem! Que bom te ver.';
+ if(/amo|gosto|linda|saudade/.test(q))return'Eu também! Meu coração até acelerou.';
+ if(/jog|carta|baralho/.test(q))return'Bora pra sala de jogos? Abre a porta!';
+ if(/tv|filme|música|musica/.test(q))return'Adoro! Coloca o clipe no canal 2.';
+ if(q.includes('?'))return'Hmm... com você, a resposta é sim.';
+ return'Que interessante! Me conta mais.'}
+
+let aba=null;
+function painel(n){aba=n;const P=$('#painel');P.style.display=n?'flex':'none';if(!n)return;P.innerHTML='<button data-x>✕ Fechar</button>';
+ const add=(h)=>P.insertAdjacentHTML('beforeend',h);
+ if(n==='inv'){[[eu,'Minha mochila ('+eu.nome+')','dar','Presentear'],[ela,'Mochila de '+ela.nome,'pedir','Pedir de volta']].forEach(([p,t,a,l])=>{add(`<h3>${t}</h3>`);
+   const ks=Object.keys(p.inv).filter(k=>p.inv[k]>0);if(!ks.length)add('<small>Vazia. Presenteie para encher.</small>');
+   ks.forEach(k=>add(`<h3>${ITENS[k]} ×${p.inv[k]} <button data-${a}="${k}" ${net.on&&a==='pedir'?'hidden':''}>${l}</button></h3>`))})}
+ if(n==='roupa')[eu,ela].forEach((p,i)=>{if(net.on&&i)return;add(`<h3>Blusa da ${p.nome}</h3><input type="color" data-c="${i}" value="${p.cor}">`);
+   ['#ff4f81','#ffb000','#37c978','#2f9bff','#8b5cf6','#ffffff','#222222'].forEach(c=>add(`<button class="sw" aria-label="${c}" style="background:${c}" data-s="${c}" data-i="${i}"></button>`));
+   [['lisa','Lisa'],['floral','Floral'],['tiedye','Tie-dye'],['neon','Listras neon'],['coracoes','Corações'],['geometrica','Geométrica']].forEach(([k,l])=>add(`<button data-e="${k}" data-i="${i}">${l}</button>`))});
+ if(n==='chat'){add('<h3>Conversa</h3><input type="text" id="msg" placeholder="Escreva em português" maxlength="80"><button data-env>Enviar</button>');$('#msg').focus()}}
+function enviar(){const s=$('#msg').value.trim();if(!s)return;$('#msg').value='';dizer(eu,s);if(net.on)net.evento({fala:s});else setTimeout(()=>dizer(ela,responder(s)),2000)}
+function fechar(){if(aba==='chat'&&ato)ato=null;painel(null)}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;audio();
+ if(d.a)agir(d.a);
+ if(d.p){if(ato&&aba==='chat')ato=null;painel(aba===d.p?null:d.p)}
+ if('x'in d)fechar();if('env'in d)enviar();
+ if(d.tv==='play'){tocando=!tocando;if(net.on&&midias[canal]?.v?.src)net.evento({tipo:'tv_video',url:midias[canal].v.src,canal,tocando});}
+ if(d.tv==='canal'){canal=(canal+1)%3;tvT=0;$('#cn').textContent=canal+1}
+ if(d.tv==='zoom'&&!sala&&!saindo){tvZoom=!tvZoom;destino=pend=null;if(aba==='chat')fechar();ato=null}
+ if(b.id==='porta')atravessar();
+ if(d.dar&&!ato&&!pend&&!saindo&&eu.inv[d.dar]>0){const k=d.dar;painel(null);agir('presente',k)}
+ if(d.pedir&&ela.inv[d.pedir]>0){ela.inv[d.pedir]--;eu.inv[d.pedir]=(eu.inv[d.pedir]||0)+1;if(naMao){naMao.parent.remove(naMao);naMao=null}painel('inv')}
+ const p=[eu,ela][d.i];if(d.s){p.cor=d.s;vestir(p);painel('roupa')}if(d.e){p.tipo=d.e;vestir(p)}});
+addEventListener('input',e=>{const i=e.target.dataset.c;if(i){const p=[eu,ela][i];p.cor=e.target.value;vestir(p)}});
+$('#abrirArq').onclick=()=>$('#arq').click();
+$('#arq').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=midias[canal].v;if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);tocando=true;e.target.value=''};
+let player;
+$('#abrirYt').onclick=()=>{$('#yt').style.display='flex';if(!window.YT){const x=document.createElement('script');x.src='https://www.youtube.com/iframe_api';x.onerror=()=>$('#ytmsg').textContent='Não foi possível carregar o YouTube.';document.head.append(x)}};
+function fecharYt(){if(player){player.destroy();player=null}$('#yt').style.display='none'}
+$('#ytx').onclick=fecharYt;
+$('#ytok').onclick=()=>{const u=$('#yturl').value,id=(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/)||[])[1];
+ if(!id||!window.YT||!YT.Player){$('#ytmsg').textContent=id?'YouTube ainda carregando, tente de novo.':'Link inválido.';return}
+ if(player)player.destroy();$('#ytq').innerHTML='<div id="ytp"></div>';$('#ytmsg').textContent='';
+ player=new YT.Player('ytp',{videoId:id,events:{onError:e=>$('#ytmsg').innerHTML=`⚠️ Não foi possível incorporar (erro ${e.data}). <a target="_blank" rel="noopener" href="https://youtu.be/${id}">Abrir no YouTube</a>`}})};
+$('#tvEnviar').onclick=()=>enviarVideoSala($('#tvurl').value,canal);
+const teclas={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.target.id==='msg'&&e.key==='Enter')enviar();return}teclas[e.key.toLowerCase()]=1;if(e.key==='Escape'){tvZoom=false;fechar();fecharYt()}});
+addEventListener('keyup',e=>teclas[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in teclas)teclas[k]=0});
+
+let saindo=false;
+function atravessar(remoto){if(saindo)return;if(remoto!==true)net.evento({porta:sala});saindo=true;tvZoom=false;destino=pend=ato=null;fala=null;painel(null);$('#menu').style.display='none';
+ portas[sala].userData.abrir=true;setTimeout(()=>$('#fade').style.opacity=1,500);
+ setTimeout(()=>{portas[sala].userData.abrir=false;portas[sala].rotation.y=0;sala=1-sala;if(typeof contaState!=='undefined')contaState.quartoAtualDono=null;const x=sala*30;
+  eu.r.position.set(x+2.6,0,-1.8);ela.r.position.set(x+3.6,0,-1.2);eu.r.rotation.y=ela.r.rotation.y=0;
+  cam.position.set(x+1.5,3,3);look.set(x+2,1,-1.5);$('#porta').textContent=sala?'🚪 Voltar ao Quarto':'🚪 Abrir Porta';$('#fade').style.opacity=0;saindo=false},1100)}
+
+const ray=new T.Raycaster(),mouse=new T.Vector2();
+ren.domElement.addEventListener('pointerdown',e=>{audio();$('#menu').style.display='none';if(saindo)return;
+ mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(mouse,cam);
+ const h=ray.intersectObjects(scene.children,true).find(i=>!i.object.isSprite&&!(tvZoom&&i.object.userData.p));if(!h)return;const o=h.object;
+ if(o.userData.p===ela){const m=$('#menu');m.innerHTML=[['falar','💬 Falar'],['beijar','💋 Beijar'],['abracar','🤗 Abraçar'],['rir','😂 Rir'],['elogiar','✨ Elogiar']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('');
+  m.style.display='flex';m.style.left=Math.min(e.clientX,innerWidth-180)+'px';m.style.top=Math.min(e.clientY,innerHeight-190)+'px'}
+ else if(o.userData.porta)atravessar();
+ else if(o.userData.mesa)abrirMesaPife();
+ else if(o===tela){tvZoom=!tvZoom;destino=pend=null}
+ else if((pisos.includes(o)||h.point.y<.05)&&!ato){tvZoom=false;pend=null;destino=h.point.clone().setY(0);limitar(destino)}});
+
+function limitar(v){const x=sala===2?60:sala*30;v.x=Math.max(x-(sala?4.6:3.7),Math.min(x+4.6,v.x));v.z=Math.max(-3.2,Math.min(3.4,v.z));
+ if(sala===1){const d=Math.hypot(v.x-30,v.z);if(d<1.9&&!pend){const k=1.9/(d||1);v.x=30+(v.x-30||1)*k;v.z*=k}}}
+function virar(p,a){p.r.rotation.y+=Math.atan2(Math.sin(a-p.r.rotation.y),Math.cos(a-p.r.rotation.y))*.2}
+function mover(p,dx,dz,dt){const n=Math.hypot(dx,dz);if(!n){p.anda=false;return}const s=Math.min(1.7*dt,n);p.r.position.x+=dx/n*s;p.r.position.z+=dz/n*s;limitar(p.r.position);virar(p,Math.atan2(dx,dz));p.fase+=dt*8;p.anda=true}
+
+function pose(p,t){
+ const s=p.anda?Math.sin(p.fase):0,a=ato?ato.tipo:null,k=ato?Math.min(1,ato.t*2,(ato.dur-ato.t)*2):0,sou=p===eu;
+ p.pernas.forEach(([q,j],i)=>{const v=i?-s:s;q.rotation.x=v*.5;j.rotation.x=p.anda?Math.max(0,-Math.cos(p.fase)*(i?-1:1))*.8:0});
+ p.bracos.forEach(([o,c,l],i)=>{let x=(i?s:-s)*.45,z=l*.09,cx=-.15;
+  if(a==='abracar'){x=-1.35*k;z=l*(.09+.15*k);cx=-.8*k}
+  if(a==='beijar'){x=-.7*k;cx=-1*k}
+  if(a==='rir'){x=-.4*k;cx=-(1.7+Math.sin(t*14)*.15)*k}
+  if(a==='elogiar'&&sou){x=-1*k;z=l*(.09+.5*k);cx=-.7*k}
+  if(a==='falar'&&i===(sou?1:0)){x=-.4;cx=-1.1+Math.sin(t*5)*.3}
+  if((a==='elogiar'&&!sou)){x=-.5*k;cx=-2*k}
+  if(naMao&&naMao.parent===p.r){x=-.45;z=-l*.12;cx=-1.35}
+  o.rotation.set(x,0,z);c.rotation.x=cx});
+ p.corpo.position.y=p.anda?Math.abs(Math.cos(p.fase))*.03:Math.sin(t*2+(sou?0:2))*.006;
+ if(a==='rir')p.corpo.position.y+=Math.abs(Math.sin(t*12))*.035*k;
+ if(a==='presente'&&ato.autor!==p)p.corpo.position.y+=Math.abs(Math.sin(t*5))*.07*k;
+ p.corpo.rotation.x=(a==='beijar'?.045:a==='abracar'?.07:0)*k;
+ p.cabeca.rotation.set(a==='rir'?-.25*k:a==='beijar'?.04*k:0,0,a==='beijar'?.22*k:a==='abracar'?(sou?.2:-.2)*k:0);
+ const feliz=a&&a!=='falar'&&!(sou&&a==='presente');
+ const olho=(a==='beijar'||a==='rir'||a==='abracar')||(t+(sou?0:1.3))%4<.12?.12:1;
+ p.olhos.forEach(o=>o.scale.y=olho);
+ if(a==='beijar')p.boca.scale.set(.5,.5,1);else if(a==='rir')p.boca.scale.set(1.2,1.9,1);else if(fala&&fala.quem===p)p.boca.scale.set(.8,.5+Math.abs(Math.sin(t*14)),1);else p.boca.scale.set(feliz?1.3:1,feliz?1.2:.7,1);
+ p.blush.forEach(b=>b.material.opacity=feliz?.8:.25)}
+
+class NetworkManager {
+  constructor() { this.on = false; this.t = 0; this.unsub = null; this.vistos = new Set(); this.r = null; }
+  status(s) { $('#st').textContent = s; }
+  async req(p, m = 'GET', d) {
+    if (!window.firebaseBridge) throw Error('SDK_NAO_PRONTO');
+    const clean = String(p || '').replace(/^\/+/, '');
+    if (m === 'GET') return window.firebaseBridge.get(`salas/${this.sala}/${clean}`);
+    if (m === 'PUT') return window.firebaseBridge.set(`salas/${this.sala}/${clean}`, d);
+    if (m === 'DELETE') return window.firebaseBridge.remove(`salas/${this.sala}/${clean}`);
+  }
+  async conectar(criar) {
+    if (this.on) return;
+    try {
+      const bridge = window.firebaseBridge;
+      if (!bridge || !bridge.auth.currentUser) return this.status('Entre com Google primeiro');
+      this.sala = (criar ? ($('#cod').value.trim().toUpperCase() || Math.random().toString(36).slice(2, 8).toUpperCase()) : $('#cod').value.trim().toUpperCase());
+      if (!/^[A-Z0-9]{1,12}$/.test(this.sala)) return this.status('Código inválido');
+      this.papel = criar ? 'host' : 'convidado';
+      this.status('Conectando...');
+      const atual = await bridge.get(`salas/${this.sala}`);
+      if (!criar && (!atual || !atual.host)) return this.status('Sala não existe');
+      if (!criar && atual.convidado) return this.status('Sala cheia');
+      if (!criar) [eu, ela] = [ela, eu];
+      await bridge.set(`salas/${this.sala}/${this.papel}`, this.estado());
+      this.on = true; this.dados = atual || {}; this.vistos = new Set(Object.keys(this.dados.ev || {}));
+      $('#cod').value = this.sala; $('#criar').disabled = $('#entrar').disabled = true;
+      this.unsub = bridge.listen(`salas/${this.sala}`, (dados) => {
+        this.dados = dados || {};
+        const ev = this.dados.ev || {};
+        for (const id in ev) if (!this.vistos.has(id)) { this.vistos.add(id); if (ev[id].de !== this.papel) this.aplicar(ev[id]); }
+        const outro = this.dados[this.papel === 'host' ? 'convidado' : 'host'];
+        this.r = outro || null;
+        this.status(`Sala ${this.sala}${outro ? ': conectados' : ': aguardando'}`);
+        if (outro) { ela.inv = outro.inv || {}; if (outro.cor !== ela.cor || outro.tipo !== ela.tipo) { ela.cor = outro.cor; ela.tipo = outro.tipo; vestir(ela); } }
+      });
+      this.status(`Sala ${this.sala}: aguardando`);
+    } catch (e) { this.status('Falha: verifique URL e regras'); }
+  }
+  estado() { const p = eu.r.position; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +eu.r.rotation.y.toFixed(2), anda: !!eu.anda, anim: ato ? ato.tipo : eu.anda ? 'walk' : 'idle', sala, cor: eu.cor, tipo: eu.tipo, inv: eu.inv }; }
+  evento(d) { if (this.on && window.firebaseBridge) window.firebaseBridge.push(`salas/${this.sala}/ev`, { ...d, de: this.papel }).catch(() => this.status('Falha ao enviar')); }
+  tick(dt) {
+    if (!this.on || saindo || (this.t += dt) < .12 || this.ocupado || !window.firebaseBridge) return;
+    this.t = 0; const e = this.estado(), j = JSON.stringify(e); if (j === this.ult) return;
+    this.ocupado = true;
+    window.firebaseBridge.set(`salas/${this.sala}/${this.papel}`, e).then(() => { this.ult = j; }).catch(() => this.status('Falha ao sincronizar')).finally(() => { this.ocupado = false; });
+  }
+  mover(dt) { const r = this.r; ela.anda = false; if (!r || ato || saindo || r.sala !== sala) return; const k = Math.min(1, dt * 10), p = ela.r.position; p.x += (r.x - p.x) * k; p.z += (r.z - p.z) * k; virar(ela, r.ry); ela.anda = r.anda; if (r.anda) ela.fase += dt * 8; }
+  sair() { if (this.on && window.firebaseBridge) { this.unsub?.(); window.firebaseBridge.remove(`salas/${this.sala}/${this.papel}`).catch(() => {}); } }
+  aplicar(e) { if (!e) return; if (e.tipo === 'tv_video') { aplicarVideoSala(e); return; } }
+}
+const net=new NetworkManager();
+$('#criar').onclick=()=>net.conectar(true);$('#entrar').onclick=()=>net.conectar(false);addEventListener('pagehide',()=>net.sair());
+
+function pfAudioTick(){}
+
+const NAIPES = ['♠','♥','♦','♣'];
+const VALORES = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const EMOJIS_MESA = ['😂','❤️','🔥','😭','🃏','👏','😎','💖','👀','🎉'];
+
+const pf = {
+  aberta: false, monte: [], lixo: [], mao: [], oppQtd: 9, oppMao: [],
+  turno: 'eu', fase: 'comprar', sel: -1, fim: false,
+  musicaUrl: '', musicaNome: 'Sem música', musicaTocando: false
+};
+
+const pfAudio = new Audio();
+pfAudio.loop = true;
+pfAudio.volume = 0.45;
+pfAudio.addEventListener('error', () => {
+  pifeMsg('Não foi possível tocar esse áudio/link. Tente MP3, WAV, OGG ou outro arquivo.');
+});
+
+function criarBaralho(){
+  const b = [];
+  for(let d=0; d<2; d++){
+    for(const n of NAIPES){
+      for(let v=0; v<VALORES.length; v++){
+        b.push({ id: `${d}-${n}-${v}`, n, v: v+1, rot: VALORES[v] });
+      }
+    }
+  }
+  for(let i=b.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [b[i],b[j]] = [b[j],b[i]];
+  }
+  return b;
+}
+function isVermelha(n){ return n==='♥' || n==='♦'; }
+function renderCartaHTML(c, extra='', idx=-1){
+  const cls = `carta ${isVermelha(c.n)?'vermelha':''} ${extra}`;
+  const data = idx>=0 ? `data-ci="${idx}" draggable="true"` : '';
+  return `<div class="${cls}" ${data}>
+    <div class="c-top">${c.rot}<span>${c.n}</span></div>
+    <div class="c-mid">${c.n}</div>
+    <div class="c-bot">${c.rot}<span>${c.n}</span></div>
+  </div>`;
+}
+function pifeMsg(s){ const el = $('#pf-status'); if(el) el.textContent = s; }
+function podeFormar3(grupo){
+  if(grupo.length !== 3) return false;
+  if(grupo[0].v===grupo[1].v && grupo[1].v===grupo[2].v) return new Set(grupo.map(c=>c.n)).size === 3;
+  if(grupo[0].n===grupo[1].n && grupo[1].n===grupo[2].n){
+    const vs = grupo.map(c=>c.v).sort((a,b)=>a-b);
+    if(vs[0]+1===vs[1] && vs[1]+1===vs[2]) return true;
+    if(vs[0]===1 && vs[1]===12 && vs[2]===13) return true;
+  }
+  return false;
+}
+function verificarPife(cartas){
+  if(cartas.length !== 9) return false;
+  const arr = [...cartas];
+  function bt(rest){
+    if(rest.length === 0) return true;
+    const a = rest[0];
+    for(let i=1;i<rest.length-1;i++){
+      for(let j=i+1;j<rest.length;j++){
+        if(podeFormar3([a, rest[i], rest[j]])){
+          const prox = rest.filter((_,k)=>k!==0 && k!==i && k!==j);
+          if(bt(prox)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  return bt(arr);
+}
+function atualizarSubChat(){
+  const sub = $('#pf-chat-sub');
+  if(sub) sub.textContent = net.on ? `Sala ${net.sala}` : 'IA / Local';
+}
+function renderPife(){
+  $('#pf-modo').textContent = net.on ? `Online • ${net.sala}` : 'Offline vs IA';
+  $('#pf-monte-qtd').textContent = `Monte (${pf.monte.length})`;
+  const lx = $('#pf-lixo-carta');
+  if(lx){
+    if(pf.lixo.length){
+      const top = pf.lixo[pf.lixo.length-1];
+      lx.outerHTML = renderCartaHTML(top, '', -1).replace('<div class="carta', '<div id="pf-lixo-carta" class="carta');
+    } else {
+      lx.outerHTML = '<div class="carta vazia" id="pf-lixo-carta">Lixo vazio</div>';
+    }
+  }
+  $('#pf-opp').innerHTML = Array.from({length: pf.oppQtd}, ()=>'<div class="carta verso mini"></div>').join('');
+  $('#pf-hand').innerHTML = pf.mao.map((c,i)=>renderCartaHTML(c, pf.sel===i?'sel':'', i)).join('');
+  const podeDesc = !pf.fim && pf.turno==='eu' && pf.fase==='descartar' && pf.sel>=0 && pf.mao.length===10;
+  $('#pf-descartar').disabled = !podeDesc;
+  $('#pf-esq').disabled = !(pf.sel > 0);
+  $('#pf-dir').disabled = !(pf.sel >= 0 && pf.sel < pf.mao.length - 1);
+  const bateu = !pf.fim && pf.mao.length===9 && verificarPife(pf.mao);
+  $('#pf-bater').disabled = !bateu;
+  $('#pf-bater').textContent = bateu ? '🏆 BATER AGORA!' : '🏆 Bater (Pife!)';
+  $('#pf-music-name').textContent = pf.musicaNome;
+  $('#pf-music-toggle').textContent = pf.musicaTocando ? '⏸ Pausar' : '▶ Tocar';
+  atualizarSubChat();
+}
+function abrirMesaPife(){ pf.aberta = true; $('#mesa-pife').style.display = 'flex'; if(!pf.mao.length && !net.on) novaPartidaPife(false); else renderPife(); }
+function fecharMesaPife(){ pf.aberta = false; $('#mesa-pife').style.display = 'none'; $('#pf-emoji-bar').style.display = 'none'; }
+function novaPartidaPife(enviar=true){
+  const baralho = criarBaralho();
+  pf.mao = baralho.splice(0, 9);
+  const oppMao = baralho.splice(0, 9);
+  pf.lixo = [baralho.pop()];
+  pf.monte = baralho;
+  pf.oppMao = net.on ? [] : oppMao;
+  pf.oppQtd = 9; pf.turno = 'eu'; pf.fase = 'comprar'; pf.sel = -1; pf.fim = false;
+  pifeMsg('Sua vez! Clique no Monte ou no Lixo para comprar.');
+  renderPife();
+  if(enviar && net.on) net.evento({ pife: { tipo: 'inicio', monte: pf.monte, lixo: pf.lixo, maoOpp: oppMao } });
+}
+function comprarPife(deLixo){
+  if(pf.fim || pf.turno!=='eu' || pf.fase!=='comprar') return;
+  if(deLixo && !pf.lixo.length) return;
+  if(!deLixo && !pf.monte.length) return;
+  const c = deLixo ? pf.lixo.pop() : pf.monte.pop();
+  tocarSfxLocal('carta');
+  pf.mao.push(c); pf.fase = 'descartar'; pf.sel = pf.mao.length - 1;
+  pifeMsg(`Você comprou ${c.rot}${c.n}. Escolha uma carta e clique em Descartar.`);
+  renderPife();
+  if(net.on) net.evento({ pife: { tipo: 'compra', deLixo, monte: pf.monte, lixo: pf.lixo } });
+}
+function descartarPife(){
+  if(pf.fim || pf.turno!=='eu' || pf.fase!=='descartar' || pf.sel<0) return;
+  const [c] = pf.mao.splice(pf.sel, 1);
+  tocarSfxLocal('carta');
+  pf.lixo.push(c); pf.sel = -1; pf.fase = 'comprar';
+  if(verificarPife(pf.mao)){
+    pifeMsg('🎉 Você formou PIFE! Clique em "BATER AGORA!"');
+    renderPife();
+    if(net.on) net.evento({ pife: { tipo: 'descarte', carta: c, lixo: pf.lixo } });
+    return;
+  }
+  pf.turno = 'ela';
+  pifeMsg(`Você descartou ${c.rot}${c.n}. Vez da ${ela.nome}...`);
+  renderPife();
+  if(net.on) net.evento({ pife: { tipo: 'descarte', carta: c, lixo: pf.lixo } });
+  else setTimeout(turnoIA, 1100);
+}
+function turnoIA(){
+  if(pf.fim || net.on || pf.turno!=='ela') return;
+  if(!pf.monte.length){ pf.fim = true; pifeMsg('O monte acabou! Empate.'); renderPife(); return; }
+  const c = pf.monte.pop(); pf.oppMao.push(c);
+  const idx = Math.floor(Math.random()*pf.oppMao.length);
+  const [desc] = pf.oppMao.splice(idx, 1); pf.lixo.push(desc);
+  pf.turno = 'eu'; pf.fase = 'comprar';
+  pifeMsg(`${ela.nome} comprou e descartou ${desc.rot}${desc.n}. Sua vez!`);
+  renderPife();
+}
+function baterPife(){
+  if(pf.fim || !verificarPife(pf.mao)) return;
+  pf.fim = true; pifeMsg('🏆 PIFE! Você venceu a rodada! 🎉');
+  tocarSfxLocal('vitoria'); chuva('🎉', eu.r.position.clone().setY(1.8), 28); renderPife();
+  if(net.on) net.evento({ pife: { tipo: 'bater', quem: eu.nome } });
+}
+function pifeReceber(e){
+  if(!pf.aberta) abrirMesaPife();
+  if(e.tipo === 'inicio'){ pf.monte = e.monte; pf.lixo = e.lixo; pf.mao = e.maoOpp; pf.oppQtd = 9; pf.turno = 'ela'; pf.fase = 'comprar'; pf.sel = -1; pf.fim = false; pifeMsg(`Nova partida! Aguardando ${ela.nome} jogar...`); }
+  else if(e.tipo === 'compra'){ pf.monte = e.monte; pf.lixo = e.lixo; pf.oppQtd = 10; pifeMsg(`${ela.nome} comprou uma carta...`); }
+  else if(e.tipo === 'descarte'){ pf.lixo = e.lixo; pf.oppQtd = 9; pf.turno = 'eu'; pf.fase = 'comprar'; pifeMsg(`${ela.nome} descartou ${e.carta.rot}${e.carta.n}. Sua vez!`); }
+  else if(e.tipo === 'bater'){ pf.fim = true; pifeMsg(`🏆 ${e.quem} bateu PIFE e venceu a rodada!`); }
+  renderPife();
+}
+function escHtml(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function pifeAddChat(autor, texto, quem='eu', mostrarBalao=true){
+  const box = $('#pf-chat-msgs'); if(!box) return;
+  const item = document.createElement('div'); item.className = `pf-msg ${quem}`;
+  item.innerHTML = `<small>${escHtml(autor)}</small>${escHtml(texto)}`;
+  box.appendChild(item); box.scrollTop = box.scrollHeight;
+  if(mostrarBalao && !pf.aberta) dizer(quem==='eu'?eu:ela, texto);
+}
+function enviarChatMesa(textoOverride){
+  const inp = $('#pf-chat-in');
+  const texto = (textoOverride !== undefined ? textoOverride : (inp ? inp.value : '')).trim();
+  if(!texto) return;
+  if(textoOverride === undefined && inp) inp.value = '';
+  pifeAddChat(eu.nome, texto, 'eu', false);
+  if(net.on) net.evento({ mesaChat: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, autor: eu.nome, texto } });
+  else setTimeout(() => pifeAddChat(ela.nome, responder(texto), 'ela', false), 850);
+}
+function configurarMusicaMesa(url, nome, sincronizar=true){
+  if(!url) return;
+  if(pfAudio.src && pfAudio.src.startsWith('blob:') && pfAudio.src !== url) URL.revokeObjectURL(pfAudio.src);
+  pf.musicaUrl = url; pf.musicaNome = nome || 'Música da mesa'; pfAudio.src = url;
+  pfAudio.play().then(() => { pf.musicaTocando = true; renderPife(); }).catch(() => { pf.musicaTocando = false; renderPife(); });
+  if(sincronizar && net.on && !url.startsWith('blob:')) net.evento({ mesaMusica: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, url, nome: pf.musicaNome, tocar: true } });
+}
+
+$('#baralho-btn').onclick = abrirMesaPife;
+$('#pf-fechar').onclick = fecharMesaPife;
+$('#pf-novo').onclick = () => novaPartidaPife(true);
+$('#pf-monte').onclick = () => comprarPife(false);
+$('#pf-lixo').onclick = () => comprarPife(true);
+$('#pf-descartar').onclick = descartarPife;
+$('#pf-bater').onclick = baterPife;
+$('#pf-ord-val').onclick = () => { pf.mao.sort((a,b)=>a.v-b.v || a.n.localeCompare(b.n)); pf.sel=-1; renderPife(); };
+$('#pf-ord-nai').onclick = () => { pf.mao.sort((a,b)=>NAIPES.indexOf(a.n)-NAIPES.indexOf(b.n) || a.v-b.v); pf.sel=-1; renderPife(); };
+
+let dragIdx = -1;
+function moverCartaPife(de, para){
+  if(de===para || de<0 || para<0 || de>=pf.mao.length || para>=pf.mao.length) return;
+  const [c] = pf.mao.splice(de, 1); pf.mao.splice(para, 0, c); pf.sel = para; renderPife();
+}
+$('#pf-esq').onclick = () => moverCartaPife(pf.sel, pf.sel - 1);
+$('#pf-dir').onclick = () => moverCartaPife(pf.sel, pf.sel + 1);
+
+const handEl = $('#pf-hand');
+handEl.addEventListener('click', e => { const el = e.target.closest('[data-ci]'); if(!el) return; const i = +el.dataset.ci; pf.sel = pf.sel===i ? -1 : i; renderPife(); });
+handEl.addEventListener('dragstart', e => { const el = e.target.closest('[data-ci]'); if(!el) return; dragIdx = +el.dataset.ci; pf.sel = dragIdx; el.classList.add('dragging'); if(e.dataTransfer){ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragIdx)); } });
+handEl.addEventListener('dragover', e => { e.preventDefault(); const el = e.target.closest('[data-ci]'); handEl.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over')); if(el) el.classList.add('drag-over'); });
+handEl.addEventListener('dragleave', e => { const el = e.target.closest('[data-ci]'); if(el) el.classList.remove('drag-over'); });
+handEl.addEventListener('drop', e => { e.preventDefault(); handEl.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging')); const el = e.target.closest('[data-ci]'); const alvo = el ? +el.dataset.ci : pf.mao.length - 1; const origem = dragIdx >= 0 ? dragIdx : +(e.dataTransfer?.getData('text/plain') ?? -1); dragIdx = -1; if(origem >= 0) moverCartaPife(origem, alvo); });
+handEl.addEventListener('dragend', () => { dragIdx = -1; handEl.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging')); });
+addEventListener('keydown', e => { if(!pf.aberta || document.activeElement === $('#pf-chat-in') || document.activeElement === $('#pf-music-url')) return; if(pf.sel < 0) return; if(e.key === 'ArrowLeft'){ e.preventDefault(); moverCartaPife(pf.sel, pf.sel - 1); } if(e.key === 'ArrowRight'){ e.preventDefault(); moverCartaPife(pf.sel, pf.sel + 1); } });
+
+const emojiBar = $('#pf-emoji-bar');
+emojiBar.innerHTML = EMOJIS_MESA.map(em => `<button type="button" class="pf-emoji-btn" data-em="${em}">${em}</button>`).join('');
+$('#pf-emoji-toggle').onclick = () => { emojiBar.style.display = emojiBar.style.display === 'flex' ? 'none' : 'flex'; };
+emojiBar.addEventListener('click', e => { const b = e.target.closest('[data-em]'); if(!b) return; enviarChatMesa(b.dataset.em); emojiBar.style.display = 'none'; });
+
+$('#pf-chat-send').onclick = () => enviarChatMesa();
+$('#pf-chat-in').addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); enviarChatMesa(); } });
+
+$('#pf-music-file-btn').onclick = () => $('#pf-music-file').click();
+$('#pf-music-file').onchange = e => { const f = e.target.files[0]; if(!f) return; configurarMusicaMesa(URL.createObjectURL(f), f.name, false); pifeAddChat('Sistema', `Tocando música local: ${f.name}`, 'ela', false); e.target.value = ''; };
+$('#pf-music-url-btn').onclick = () => { const url = ($('#pf-music-url').value || '').trim(); if(!url) return; configurarMusicaMesa(url, 'Link de áudio', true); pifeAddChat(eu.nome, `Colocou uma música na mesa 🎵`, 'eu', false); };
+$('#pf-music-toggle').onclick = () => { if(!pf.musicaUrl){ $('#pf-music-file').click(); return; } if(pf.musicaTocando){ pfAudio.pause(); pf.musicaTocando = false; } else { pfAudio.play().catch(()=>{}); pf.musicaTocando = true; } renderPife(); };
+$('#pf-music-vol').oninput = e => { pfAudio.volume = parseFloat(e.target.value) || 0.45; };
+
+const SFX_META = {
+  busina:  { label: '📣 Busina',  emoji: '📣', texto: 'BIIII! 📣' },
+  palmas:  { label: '👏 Palmas',  emoji: '👏', texto: '👏 👏 👏' },
+  risadas: { label: '😂 Risadas', emoji: '😂', texto: 'hahaha 😂' },
+  carta:   { label: '🃏 Carta',   emoji: '🃏', texto: '*shhh-clap* 🃏' },
+  moeda:   { label: '🪙 Moeda',   emoji: '🪙', texto: 'pling! 🪙' },
+  vitoria: { label: '🏆 Vitória', emoji: '🏆', texto: 'GG! 🏆' }
+};
+function getMesaAudioCtx(){
+  if(!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 64; an.connect(ac.destination); }
+  if(ac.state === 'suspended') ac.resume().catch(()=>{});
+  return ac;
+}
+function tocarSfxLocal(tipo){
+  const ctx = getMesaAudioCtx(), agora = ctx.currentTime, volMaster = (pfAudio.volume || 0.45) * 0.9 + 0.15;
+  if(tipo === 'busina'){
+    [370, 466].forEach(freq => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, agora); osc.frequency.linearRampToValueAtTime(freq * 0.97, agora + 0.42);
+      gain.gain.setValueAtTime(0.001, agora); gain.gain.linearRampToValueAtTime(0.14 * volMaster, agora + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.46);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(agora); osc.stop(agora + 0.48);
+    });
+  } else if(tipo === 'palmas'){
+    const dur = 1.15, buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate), data = buf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+    [0,0.12,0.24,0.35,0.45,0.54,0.63,0.72,0.81,0.90,0.99].forEach((off,idx)=>{
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1450+(idx%3)*180; bp.Q.value=1.3;
+      const g = ctx.createGain(), t0 = agora + off, pico = (idx>5?0.22:0.14)*volMaster;
+      g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(pico,t0+0.012); g.gain.exponentialRampToValueAtTime(0.001,t0+0.095);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(t0,off,0.11);
+    });
+  } else if(tipo === 'risadas'){
+    [0,0.16,0.32,0.49,0.68].forEach((off,i)=>{
+      const t0 = agora+off, len = i===4?0.26:0.13, osc = ctx.createOscillator(), osc2 = ctx.createOscillator(), g = ctx.createGain(), baseF = 310+i*28;
+      osc.type='triangle'; osc2.type='sine'; osc.frequency.setValueAtTime(baseF,t0); osc.frequency.exponentialRampToValueAtTime(baseF*0.72,t0+len);
+      osc2.frequency.setValueAtTime(baseF*2.02,t0); osc2.frequency.exponentialRampToValueAtTime(baseF*1.45,t0+len);
+      g.gain.setValueAtTime(0.001,t0); g.gain.linearRampToValueAtTime(0.14*volMaster,t0+0.025); g.gain.exponentialRampToValueAtTime(0.001,t0+len);
+      osc.connect(g); osc2.connect(g); g.connect(ctx.destination); osc.start(t0); osc2.start(t0); osc.stop(t0+len+0.02); osc2.stop(t0+len+0.02);
+    });
+  } else if(tipo === 'carta'){
+    const dur = 0.16, buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate*dur), ctx.sampleRate), ch = buf.getChannelData(0);
+    for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1)*Math.exp(-i/(ch.length*0.35));
+    const src = ctx.createBufferSource(); src.buffer = buf; const hp = ctx.createBiquadFilter(); hp.type='bandpass'; hp.frequency.value=2400; hp.Q.value=0.9;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.28*volMaster,agora); g.gain.exponentialRampToValueAtTime(0.001,agora+dur);
+    src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(agora);
+  } else if(tipo === 'moeda'){
+    [[987.77,0,0.08],[1318.51,0.07,0.28]].forEach(([f,off,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(f,agora+off);
+      g.gain.setValueAtTime(0.001,agora+off); g.gain.linearRampToValueAtTime(0.08*volMaster,agora+off+0.01); g.gain.exponentialRampToValueAtTime(0.001,agora+off+d);
+      o.connect(g); g.connect(ctx.destination); o.start(agora+off); o.stop(agora+off+d+0.02);
+    });
+  } else if(tipo === 'vitoria'){
+    [[523.25,0,0.11],[659.25,0.11,0.11],[783.99,0.22,0.11],[1046.5,0.34,0.38]].forEach(([f,off,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(f,agora+off);
+      g.gain.setValueAtTime(0.001,agora+off); g.gain.linearRampToValueAtTime(0.15*volMaster,agora+off+0.015); g.gain.exponentialRampToValueAtTime(0.001,agora+off+d);
+      o.connect(g); g.connect(ctx.destination); o.start(agora+off); o.stop(agora+off+d+0.02);
+    });
+  }
+}
+function dispararSfxMesa(tipo, quem='eu', enviar=true){
+  const meta = SFX_META[tipo]; if(!meta) return;
+  tocarSfxLocal(tipo);
+  const btn = document.querySelector(`.pf-sfx-btn[data-sfx="${tipo}"]`);
+  if(btn){ btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+  pifeAddChat(quem==='eu'?eu.nome:ela.nome, meta.texto, quem, !pf.aberta);
+  chuva(meta.emoji, (quem==='eu'?eu:ela).r.position.clone().setY(1.85), tipo==='palmas'?16:12);
+  if(enviar && net.on) net.evento({ mesaSfx: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo, autor: eu.nome } });
+}
+document.querySelectorAll('.pf-sfx-btn').forEach(btn => btn.addEventListener('click', () => dispararSfxMesa(btn.dataset.sfx, 'eu', true)));
+
+const BGM_TEMAS = [
+  { nome:'Taverna 8-bit', passoMs:250, wave:'triangle', melodia:[523.25,0,659.25,783.99,659.25,587.33,698.46,880,783.99,659.25,587.33,523.25,0,392,493.88,587.33], baixo:[130.81,0,130.81,0,146.83,0,146.83,0,174.61,0,174.61,0,196.00,0,196.00,0] },
+  { nome:'Arcade Neon', passoMs:185, wave:'square', melodia:[440,523.25,659.25,523.25,587.33,698.46,880,698.46,659.25,783.99,987.77,783.99,659.25,587.33,523.25,493.88], baixo:[110,110,0,110,146.83,146.83,0,146.83,164.81,164.81,0,164.81,196.00,196.00,146.83,164.81] },
+  { nome:'Lounge Cozy', passoMs:340, wave:'sine', melodia:[392,0,493.88,587.33,0,523.25,440,0,392,0,329.63,392,0,440,493.88,0], baixo:[98,0,0,98,110,0,0,110,82.41,0,0,82.41,98,0,0,98] }
+];
+const bgmState = { ativa:false, temaIdx:0, passo:0, timer:null };
+function atualizarBgmUI(){ const btn=$('#pf-bgm-toggle'), nome=$('#pf-bgm-nome'); if(btn) btn.textContent = bgmState.ativa?'🎮 BGM Game: ON':'🎮 BGM Game: OFF'; if(nome) nome.textContent = BGM_TEMAS[bgmState.temaIdx].nome; }
+function tocarPassoBgm(){
+  if(!bgmState.ativa) return;
+  const ctx=getMesaAudioCtx(), tema=BGM_TEMAS[bgmState.temaIdx], i=bgmState.passo%tema.melodia.length, agora=ctx.currentTime, vol=(pfAudio.volume||0.45)*0.22;
+  const fMel=tema.melodia[i];
+  if(fMel){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type=tema.wave; o.frequency.setValueAtTime(fMel,agora); g.gain.setValueAtTime(0.001,agora); g.gain.linearRampToValueAtTime(vol,agora+0.02); g.gain.exponentialRampToValueAtTime(0.001,agora+(tema.passoMs/1000)*0.85); o.connect(g); g.connect(ctx.destination); o.start(agora); o.stop(agora+(tema.passoMs/1000)*0.9); }
+  const fLow=tema.baixo[i];
+  if(fLow){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.setValueAtTime(fLow,agora); g.gain.setValueAtTime(0.001,agora); g.gain.linearRampToValueAtTime(vol*0.75,agora+0.02); g.gain.exponentialRampToValueAtTime(0.001,agora+(tema.passoMs/1000)*0.95); o.connect(g); g.connect(ctx.destination); o.start(agora); o.stop(agora+(tema.passoMs/1000)); }
+  bgmState.passo++;
+}
+function reiniciarTimerBgm(){ if(bgmState.timer){ clearInterval(bgmState.timer); bgmState.timer=null; } if(!bgmState.ativa) return; const tema=BGM_TEMAS[bgmState.temaIdx]; tocarPassoBgm(); bgmState.timer=setInterval(tocarPassoBgm,tema.passoMs); }
+$('#pf-bgm-toggle')?.addEventListener('click',()=>{ bgmState.ativa=!bgmState.ativa; reiniciarTimerBgm(); atualizarBgmUI(); });
+$('#pf-bgm-tema')?.addEventListener('click',()=>{ bgmState.temaIdx=(bgmState.temaIdx+1)%BGM_TEMAS.length; bgmState.passo=0; if(bgmState.ativa) reiniciarTimerBgm(); atualizarBgmUI(); });
+atualizarBgmUI();
+
+const _aplicarOrig = NetworkManager.prototype.aplicar;
+const _eventosMesaVistos = new Set();
+NetworkManager.prototype.aplicar = function(e){
+  _aplicarOrig.call(this, e);
+  if(e.pife) pifeReceber(e.pife);
+  if(e.mesaSfx && e.mesaSfx.tipo){
+    const sfxKey = e.mesaSfx.id || `${e.de || ''}|sfx|${e.mesaSfx.tipo}|${e.mesaSfx.autor || ''}`;
+    if(!_eventosMesaVistos.has(sfxKey)){ _eventosMesaVistos.add(sfxKey); dispararSfxMesa(e.mesaSfx.tipo, 'ela', false); }
+  }
+  if(e.mesaMusica && e.mesaMusica.url){
+    const musKey = e.mesaMusica.id || `${e.de || ''}|mus|${e.mesaMusica.url}`;
+    if(!_eventosMesaVistos.has(musKey)){ _eventosMesaVistos.add(musKey); configurarMusicaMesa(e.mesaMusica.url, e.mesaMusica.nome || 'Música da sala', false); pifeAddChat('Sistema', `${ela.nome} colocou música na mesa 🎵`, 'ela', false); }
+  }
+};
+
+/* CONTAS_QUARTOS_SEGUIR_JS_START */
+const STORAGE_CONTAS = 'nosso_cantinho_contas_v1';
+const STORAGE_SESSAO = 'nosso_cantinho_sessao_v1';
+const STORAGE_QUARTOS = 'nosso_cantinho_quartos_v1';
+
+const contaState = { usuario: null, seguindo: false, visitaNick: null, quartoAtualDono: null };
+
+const quartoPrivadoGrupo = new T.Group();
+quartoPrivadoGrupo.position.set(60, 0, 0);
+scene.add(quartoPrivadoGrupo);
+
+const privChao = box(10, .1, 8, '#7b5e7a', 60, -.05, 0);
+pisos.push(privChao);
+box(10, 3.6, .1, '#cbb8e6', 60, 1.8, -4.05);
+box(.1, 3.6, 8, '#cbb8e6', 55.05, 1.8, 0);
+box(.1, 3.6, 8, '#cbb8e6', 65.05, 1.8, 0);
+const privLuz = new T.PointLight('#ffd1a6', .75, 10);
+privLuz.position.set(57, 2.7, -1);
+scene.add(privLuz);
+
+const privDecorGrupo = new T.Group();
+quartoPrivadoGrupo.add(privDecorGrupo);
+window.privDecorGrupo = privDecorGrupo;
+window.THREE = T;
+
+const QUARTO_ESTILOS = {
+  aconchegante: { nome: 'Aconchegante', parede: '#cbb8e6', chao: '#7b5e7a', tapete: '#f0d9c8', sofa: '#5f7fbf', luz: '#ffd1a6' },
+  neon:         { nome: 'Gamer Neon',  parede: '#262142', chao: '#362d54', tapete: '#4d2b7a', sofa: '#e0608f', luz: '#8be9fd' },
+  praia:        { nome: 'Praia & Sol', parede: '#bfe8e6', chao: '#c9a679', tapete: '#fff3d6', sofa: '#3fae9f', luz: '#fff0b8' },
+  rose:         { nome: 'Rosé Velvet', parede: '#e8c4d4', chao: '#6e475b', tapete: '#ffe4ee', sofa: '#c95d7c', luz: '#ffd6e6' }
+};
+
+function aplicarEstiloQuartoPrivado(estiloKey, nomeDono){
+  const st = QUARTO_ESTILOS[estiloKey] || QUARTO_ESTILOS.aconchegante;
+  privChao.material.color.set(st.chao);
+  quartoPrivadoGrupo.children.forEach(c => {
+    if(c !== privDecorGrupo && c.isMesh && c.geometry?.parameters?.depth === .1) c.material.color.set(st.parede);
+  });
+  privLuz.color.set(st.luz);
+  while(privDecorGrupo.children.length) privDecorGrupo.remove(privDecorGrupo.children[0]);
+  const addB = (w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;privDecorGrupo.add(m);return m};
+  const addC = (a,b,h,c,x,y,z)=>{const m=new T.Mesh(new T.CylinderGeometry(a,b,h,20),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;privDecorGrupo.add(m);return m};
+  addC(1.7,1.7,.02,st.tapete,0,.01,0);
+  addB(.9,.4,2.5,st.sofa,-4.3,.3,0);
+  addB(.3,1,2.5,st.sofa,-4.65,.6,0);
+  addB(2.2,.25,1.2,'#fff3eb',2.5,.25,-2.6);
+  addB(2.0,.18,1.0,st.sofa,2.5,.42,-2.6);
+  addB(1.6,.45,.5,'#4a3347',-1.2,.25,-3.7);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#251d3b'; ctx.fillRect(0,0,512,128);
+  ctx.strokeStyle = eu.cor || '#e0608f'; ctx.lineWidth = 8; ctx.strokeRect(6,6,500,116);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 34px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(`Quartinho de ${nomeDono || 'Visita'}`, 256, 76);
+  const placa = new T.Mesh(new T.PlaneGeometry(2.6,.65), new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)}));
+  placa.position.set(0,2.35,-3.96);
+  privDecorGrupo.add(placa);
+}
+aplicarEstiloQuartoPrivado('aconchegante', 'Cantinho');
+
+function lerJSON(key, fallback){ try{ return JSON.parse(localStorage.getItem(key) || '') ?? fallback; }catch{ return fallback; } }
+function salvarJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch{} }
+function hashPin(nick, pin){ const s=`${nick.toLowerCase()}::${pin}`; let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16); }
+function obterPerfilLocalAtual(){ return { nick:contaState.usuario?.nick||eu.nome, cor:eu.cor, tipo:eu.tipo, inv:{...eu.inv}, moedas:contaState.usuario?.moedas??0, quarto:contaState.usuario?.quarto||{estilo:'aconchegante',x:0,z:1.2} }; }
+function persistirPerfilConta(){
+  if(!contaState.usuario) return;
+  const contas=lerJSON(STORAGE_CONTAS,{}), key=contaState.usuario.nick.toLowerCase(), perfil=obterPerfilLocalAtual();
+  contaState.usuario={...contaState.usuario,...perfil}; contas[key]={...contas[key],...contaState.usuario}; salvarJSON(STORAGE_CONTAS,contas);
+  const quartos=lerJSON(STORAGE_QUARTOS,{}); quartos[key]={nick:contaState.usuario.nick,cor:eu.cor,tipo:eu.tipo,quarto:contaState.usuario.quarto,atualizadoEm:Date.now()}; salvarJSON(STORAGE_QUARTOS,quartos);
+  if(net.on) net.req('/perfis/'+encodeURIComponent(key),'PUT',{nick:contaState.usuario.nick,cor:eu.cor,tipo:eu.tipo,inv:eu.inv,quarto:contaState.usuario.quarto}).catch(()=>{});
+  renderListaQuartos();
+}
+function aplicarPerfilEmPersonagem(alvo, perfil){ if(!perfil) return; if(perfil.nick) alvo.nome=perfil.nick; if(perfil.cor) alvo.cor=perfil.cor; if(perfil.tipo) alvo.tipo=perfil.tipo; if(perfil.inv) alvo.inv={...perfil.inv}; vestir(alvo); }
+function atualizarUIConta(){
+  const info=$('#conta-info');
+  if(info) info.textContent = contaState.usuario ? `Logado como ${contaState.usuario.nick} • Estilo do quartinho: ${QUARTO_ESTILOS[contaState.usuario.quarto?.estilo||'aconchegante'].nome}` : 'Modo visitante (local). Entre com Google ou crie conta local.';
+  const btn=$('#seguir-btn');
+  if(btn){ btn.textContent = contaState.seguindo?'🧭 Seguir: ON':'🧭 Seguir: OFF'; btn.classList.toggle('ativo',contaState.seguindo); }
+  if(typeof atualizarSubChat==='function') atualizarSubChat();
+}
+function renderListaQuartos(){
+  const boxEl=$('#quartos-salvos'); if(!boxEl) return;
+  const lista=Object.values(lerJSON(STORAGE_QUARTOS,{}));
+  if(!lista.length){ boxEl.innerHTML='<small style="opacity:.75">Nenhum quartinho salvo ainda.</small>'; return; }
+  boxEl.innerHTML=lista.map(q=>`<div class="conta-item"><span>🏠 <b>${escHtml(q.nick)}</b> (${escHtml(QUARTO_ESTILOS[q.quarto?.estilo||'aconchegante'].nome)})</span><button type="button" data-visitar="${escHtml(q.nick)}">Entrar</button></div>`).join('');
+}
+function entrarConta(criar){
+  const nick=($('#conta-nick').value||'').trim(), pin=($('#conta-pin').value||'').trim();
+  if(nick.length<2||pin.length<4){ $('#conta-info').textContent='Use apelido (2+ letras) e PIN/senha (4+ caracteres).'; return; }
+  const contas=lerJSON(STORAGE_CONTAS,{}), key=nick.toLowerCase(), pinHash=hashPin(nick,pin);
+  if(criar){
+    if(contas[key]){ $('#conta-info').textContent='Esse apelido já existe. Clique em Entrar.'; return; }
+    const novo={nick,pinHash,cor:eu.cor,tipo:eu.tipo,inv:{...eu.inv},moedas:25,quarto:{estilo:'aconchegante',x:0,z:1.2}};
+    contas[key]=novo; salvarJSON(STORAGE_CONTAS,contas); contaState.usuario=novo;
+  } else {
+    const existente=contas[key];
+    if(!existente||existente.pinHash!==pinHash){ $('#conta-info').textContent='Apelido ou PIN inválido.'; return; }
+    contaState.usuario=existente;
+  }
+  salvarJSON(STORAGE_SESSAO,{nick:contaState.usuario.nick,pinHash:contaState.usuario.pinHash});
+  eu.nome=contaState.usuario.nick; aplicarPerfilEmPersonagem(eu,contaState.usuario); persistirPerfilConta(); atualizarUIConta();
+  if(net.on) net.evento({perfilConta:{nick:eu.nome,cor:eu.cor,tipo:eu.tipo,inv:eu.inv,quarto:contaState.usuario.quarto}});
+}
+function sairConta(){ contaState.usuario=null; localStorage.removeItem(STORAGE_SESSAO); atualizarUIConta(); }
+function teletransportarPara(novaSala,x,z,donoQuarto=null){
+  sala=novaSala; contaState.quartoAtualDono=donoQuarto;
+  const baseX=novaSala===2?60:novaSala*30;
+  eu.r.position.set(baseX+x,0,z); ela.r.position.set(baseX+Math.min(2.2,x+1.0),0,z+.4);
+  destino=pend=ato=null; tvZoom=false;
+  if(novaSala===2){
+    const qInfo=donoQuarto?lerJSON(STORAGE_QUARTOS,{})[donoQuarto.toLowerCase()]:null;
+    aplicarEstiloQuartoPrivado(qInfo?.quarto?.estilo||'aconchegante',donoQuarto||'Visita');
+    $('#porta').textContent='🚪 Voltar ao Quarto';
+  } else {
+    $('#porta').textContent=novaSala?'🚪 Voltar ao Quarto':'🚪 Abrir Porta';
+  }
+  if(net.on) net.evento({teleporte:{sala:novaSala,x:eu.r.position.x,z:eu.r.position.z,donoQuarto}});
+}
+function visitarQuartinhoPorNick(nick){
+  const limpo=(nick||'').trim(); if(!limpo) return;
+  const entry=lerJSON(STORAGE_QUARTOS,{})[limpo.toLowerCase()];
+  if(entry&&entry.cor){
+    if(entry.nick.toLowerCase()===(contaState.usuario?.nick||'').toLowerCase()) aplicarPerfilEmPersonagem(eu,entry);
+    else aplicarPerfilEmPersonagem(ela,entry);
+  }
+  teletransportarPara(2,0,1.2,entry?.nick||limpo);
+  $('#modal-conta').style.display='none';
+  avisar(`Entrando no quartinho de ${entry?.nick||limpo}`);
+}
+
+$('#conta-btn')?.addEventListener('click',()=>{ renderListaQuartos(); atualizarUIConta(); document.getElementById('modal-conta')?.style.setProperty('display','flex','important'); });
+function fecharModalConta(){ const m=document.getElementById('modal-conta'); if(m) m.style.setProperty('display','none','important'); }
+document.addEventListener('click',e=>{ if(e.target.closest('#conta-fechar')){ e.preventDefault(); e.stopPropagation(); fecharModalConta(); return; } const m=document.getElementById('modal-conta'); if(m&&e.target===m) fecharModalConta(); },true);
+addEventListener('keydown',e=>{ if(e.key==='Escape') fecharModalConta(); });
+$('#conta-entrar')?.addEventListener('click',()=>entrarConta(false));
+$('#conta-criar')?.addEventListener('click',()=>entrarConta(true));
+$('#conta-sair')?.addEventListener('click',sairConta);
+$('#ir-meu-quarto')?.addEventListener('click',()=>visitarQuartinhoPorNick(contaState.usuario?.nick||eu.nome));
+$('#ir-quarto-dela')?.addEventListener('click',()=>visitarQuartinhoPorNick(ela.nome));
+$('#ir-sala-jogos')?.addEventListener('click',()=>{ teletransportarPara(1,0,2.2,null); $('#modal-conta').style.display='none'; });
+$('#btn-visitar-nick')?.addEventListener('click',()=>visitarQuartinhoPorNick($('#visitar-nick').value));
+$('#quartos-salvos')?.addEventListener('click',e=>{ const b=e.target.closest('[data-visitar]'); if(b) visitarQuartinhoPorNick(b.dataset.visitar); });
+$('#seguir-btn')?.addEventListener('click',()=>{ contaState.seguindo=!contaState.seguindo; atualizarUIConta(); avisar(contaState.seguindo?`Seguindo ${ela.nome} pelo cantinho!`:'Modo seguir desligado.'); });
+
+const _vestirOrig=vestir; vestir=function(p){ _vestirOrig(p); if(p===eu) persistirPerfilConta(); };
+const _aplicarContaOrig=NetworkManager.prototype.aplicar;
+NetworkManager.prototype.aplicar=function(e){
+  _aplicarContaOrig.call(this,e);
+  if(e.mesaChat){ const chatKey=e.mesaChat.id||`${e.de||''}|chat|${e.mesaChat.autor||''}|${e.mesaChat.texto||''}`; if(!_eventosMesaVistos.has(chatKey)){ _eventosMesaVistos.add(chatKey); pifeAddChat(e.mesaChat.autor,e.mesaChat.texto,'ela',false); } }
+  if(e.perfilConta){ aplicarPerfilEmPersonagem(ela,e.perfilConta); const quartos=lerJSON(STORAGE_QUARTOS,{}); const k=String(e.perfilConta.nick||ela.nome).toLowerCase(); quartos[k]={nick:e.perfilConta.nick||ela.nome,cor:e.perfilConta.cor,tipo:e.perfilConta.tipo,quarto:e.perfilConta.quarto||{estilo:'aconchegante'},atualizadoEm:Date.now()}; salvarJSON(STORAGE_QUARTOS,quartos); if(sala===2&&contaState.quartoAtualDono?.toLowerCase()===k) aplicarEstiloQuartoPrivado(quartos[k].quarto.estilo,quartos[k].nick); }
+  if(e.teleporte&&contaState.seguindo&&!saindo){ const t=e.teleporte; if(t.sala===2) teletransportarPara(2,0,1.4,t.donoQuarto||ela.nome); else if(t.sala!==sala){ sala=t.sala; contaState.quartoAtualDono=null; const bx=sala*30; eu.r.position.set(bx+2.2,0,-1.2); $('#porta').textContent=sala?'🚪 Voltar ao Quarto':'🚪 Abrir Porta'; } }
+};
+(function initConta(){ const sess=lerJSON(STORAGE_SESSAO,null); const contas=lerJSON(STORAGE_CONTAS,{}); if(sess&&contas[sess.nick?.toLowerCase()]?.pinHash===sess.pinHash){ contaState.usuario=contas[sess.nick.toLowerCase()]; eu.nome=contaState.usuario.nick; aplicarPerfilEmPersonagem(eu,contaState.usuario); } atualizarUIConta(); renderListaQuartos(); })();
+setInterval(()=>{
+  if(!contaState.seguindo||ato||pend||saindo) return;
+  const rSala=net.on?net.r?.sala:sala;
+  if(rSala!==undefined&&rSala!==sala){ if(rSala===2) teletransportarPara(2,0,1.4,ela.nome); else { sala=rSala; contaState.quartoAtualDono=null; const bx=sala*30; eu.r.position.set(bx+2.0,0,-1.0); $('#porta').textContent=sala?'🚪 Voltar ao Quarto':'🚪 Abrir Porta'; } return; }
+  const dist=eu.r.position.distanceTo(ela.r.position);
+  if(dist>1.75){ const alvo=ela.r.position.clone().lerp(eu.r.position,1.25/Math.max(dist,.01)); alvo.y=0; limitar(alvo); destino=alvo; }
+},260);
+/* CONTAS_QUARTOS_SEGUIR_JS_END */
+
+/* QUEM_SOU_EU_JS_START */
+const QSE_BANCO = [
+  { nome: 'Cleópatra', dicas: ['Rainha do Egito antigo', 'Ligada ao Nilo e às pirâmides', 'Ícone histórico'] },
+  { nome: 'Mario', dicas: ['Encanador de boné vermelho', 'Usa bigode e pula em canos', 'Clássico dos games'] },
+  { nome: 'Frida Kahlo', dicas: ['Pintora mexicana', 'Famosa por autorretratos e flores', 'Ícone da arte'] },
+  { nome: 'Batman', dicas: ['Herói de Gotham City', 'Usa capa e carro blindado', 'Não tem superpoderes'] },
+  { nome: 'Barbie', dicas: ['Boneca famosa no mundo todo', 'Tem dezenas de profissões', 'Associa-se ao rosa'] },
+  { nome: 'Albert Einstein', dicas: ['Físico teórico', 'Cabelo bagunçado e fórmula E=mc²', 'Prêmio Nobel'] },
+  { nome: 'Capitão Jack Sparrow', dicas: ['Pirata excêntrico', 'Bússola que não aponta pro norte', 'Cinema de aventura'] },
+  { nome: 'Lana Del Rey', dicas: ['Cantora de estética retrô/melancólica', 'Álbuns como Born to Die', 'Música pop alternativa'] }
+];
+const qse = {
+  aberta: false,
+  meuSecreto: '???',
+  secretoDaDupla: '',
+  dicas: [],
+  dicasReveladas: 0,
+  ocultar: true,
+  pontosEu: 0,
+  pontosEla: 0
+};
+function qseLog(autor, texto){
+  const box = $('#qse-log'); if(!box) return;
+  const el = document.createElement('div');
+  el.className = 'qse-msg';
+  el.innerHTML = `<b>${escHtml(autor)}:</b> ${escHtml(texto)}`;
+  box.appendChild(el); box.scrollTop = box.scrollHeight;
+}
+function renderQSE(){
+  const modo = $('#qse-modo'); if(modo) modo.textContent = net.on ? `Online • ${net.sala}` : 'Offline vs IA';
+  const placar = $('#qse-placar'); if(placar) placar.textContent = `Pontos — Você: ${qse.pontosEu} | ${ela.nome}: ${qse.pontosEla}`;
+  const sec = $('#qse-meu-secreto');
+  if(sec){
+    if(net.on) sec.textContent = qse.ocultar ? '🔒 Secreto (dupla vê)' : qse.meuSecreto;
+    else sec.textContent = qse.ocultar ? '🔒 Oculto (clique em Mostrar)' : qse.meuSecreto;
+  }
+  const dicasBox = $('#qse-dicas');
+  if(dicasBox){
+    const visiveis = qse.dicas.slice(0, qse.dicasReveladas);
+    dicasBox.innerHTML = visiveis.length
+      ? visiveis.map((d,i)=>`<div class="qse-hint-item">💡 Dica ${i+1}: ${escHtml(d)}</div>`).join('')
+      : '<div class="qse-hint-item" style="opacity:.7">Nenhuma dica revelada ainda.</div>';
+  }
+}
+function abrirMesaQSE(){
+  qse.aberta = true;
+  $('#mesa-qse').style.display = 'flex';
+  if(qse.meuSecreto === '???') sortearRodadaQSE(true);
+  else renderQSE();
+}
+function fecharMesaQSE(){ qse.aberta = false; $('#mesa-qse').style.display = 'none'; }
+function sortearRodadaQSE(enviar=true){
+  const item = QSE_BANCO[Math.floor(Math.random()*QSE_BANCO.length)];
+  qse.meuSecreto = item.nome;
+  qse.dicas = item.dicas;
+  qse.dicasReveladas = 1;
+  qse.ocultar = !!net.on;
+  qseLog('Sistema', `Nova rodada sorteada! ${net.on ? 'Enviado para a dupla.' : 'Dica 1 liberada.'}`);
+  renderQSE();
+  if(enviar && net.on){
+    net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'sorteio', nome: item.nome, dicas: item.dicas } });
+  }
+}
+function qseReceber(e){
+  if(!e || !e.tipo) return;
+  if(!qse.aberta) abrirMesaQSE();
+  if(e.tipo === 'sorteio'){
+    qse.secretoDaDupla = e.nome;
+    qse.dicas = e.dicas || [];
+    qse.dicasReveladas = 1;
+    qseLog('Sistema', `${ela.nome} sorteou o personagem para você: "${e.nome}"!`);
+  } else if(e.tipo === 'definir'){
+    qse.meuSecreto = e.nome;
+    qse.dicas = ['Pergunte para descobrir!'];
+    qse.dicasReveladas = 1;
+    qse.ocultar = true;
+    qseLog('Sistema', `${ela.nome} definiu um personagem secreto para você!`);
+  } else if(e.tipo === 'pergunta'){
+    qseLog(ela.nome, `Perguntou: "${e.texto}"`);
+  } else if(e.tipo === 'resposta'){
+    qseLog(ela.nome, `Respondeu: ${e.texto}`);
+  } else if(e.tipo === 'palpite'){
+    qseLog(ela.nome, `Chutou: "${e.texto}"`);
+  } else if(e.tipo === 'acertou'){
+    qse.pontosEla++;
+    qseLog('🏆', `${ela.nome} acertou quem era!`);
+  }
+  renderQSE();
+}
+$('#qse-btn')?.addEventListener('click', abrirMesaQSE);
+$('#qse-fechar')?.addEventListener('click', fecharMesaQSE);
+$('#qse-sortear')?.addEventListener('click', () => sortearRodadaQSE(true));
+$('#qse-toggle-cola')?.addEventListener('click', () => { qse.ocultar = !qse.ocultar; renderQSE(); });
+$('#qse-pedir-dica')?.addEventListener('click', () => {
+  if(qse.dicasReveladas < qse.dicas.length) qse.dicasReveladas++;
+  else qseLog('Sistema', 'Todas as dicas dessa rodada já foram reveladas.');
+  renderQSE();
+});
+$('#qse-definir-btn')?.addEventListener('click', () => {
+  const inp = $('#qse-definir-in'); const nome = (inp?.value || '').trim(); if(!nome) return;
+  inp.value = '';
+  qse.secretoDaDupla = nome;
+  qseLog('Você', `Definiu "${nome}" para ${ela.nome}.`);
+  if(net.on) net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'definir', nome } });
+});
+$('#qse-perguntar-btn')?.addEventListener('click', () => {
+  const inp = $('#qse-pergunta-in'); const texto = (inp?.value || '').trim(); if(!texto) return;
+  inp.value = '';
+  qseLog('Você', `Perguntou: "${texto}"`);
+  if(net.on){
+    net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'pergunta', texto } });
+  } else {
+    setTimeout(() => qseLog(ela.nome, Math.random() > .45 ? 'Sim!' : 'Não!'), 650);
+  }
+});
+document.querySelectorAll('[data-qse-ans]')?.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const texto = btn.dataset.qseAns;
+    qseLog('Você', `Respondeu: ${texto}`);
+    if(net.on) net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'resposta', texto } });
+  });
+});
+$('#qse-palpite-btn')?.addEventListener('click', () => {
+  const inp = $('#qse-palpite-in'); const texto = (inp?.value || '').trim(); if(!texto) return;
+  inp.value = '';
+  qseLog('Você', `Chutou: "${texto}"`);
+  const alvo = net.on ? qse.secretoDaDupla : qse.meuSecreto;
+  if(alvo && texto.toLowerCase() === alvo.toLowerCase()){
+    qse.pontosEu++;
+    qseLog('🎉', `Acertou em cheio! Era ${alvo}!`);
+    tocarSfxLocal('vitoria');
+    if(net.on) net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'acertou' } });
+  } else {
+    if(net.on) net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'palpite', texto } });
+    else qseLog(ela.nome, 'Ainda não é esse! Peça mais uma dica.');
+  }
+  renderQSE();
+});
+$('#qse-acertou')?.addEventListener('click', () => {
+  qse.pontosEu++;
+  qseLog('🏆', 'Ponto marcado para você!');
+  tocarSfxLocal('vitoria');
+  renderQSE();
+  if(net.on) net.evento({ qse: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'acertou' } });
+});
+const _aplicarQseOrig = NetworkManager.prototype.aplicar;
+NetworkManager.prototype.aplicar = function(e){
+  _aplicarQseOrig.call(this, e);
+  if(e && e.qse){
+    const k = e.qse.id || `${e.de||''}|qse|${e.qse.tipo||''}|${e.qse.nome||e.qse.texto||''}`;
+    if(!_eventosMesaVistos.has(k)){ _eventosMesaVistos.add(k); qseReceber(e.qse); }
+  }
+};
+/* QUEM_SOU_EU_JS_END */
+
+/* GARTIC_JS_START */
+const GT_PALAVRAS = [
+  'gato','cachorro','pizza','coração','lua','sol','árvore','casa','carro','estrela',
+  'sorvete','guitarra','nuvem','bicicleta','coroa','foguete','borboleta','café','arco-íris','castelo'
+];
+const gt = {
+  aberta: false,
+  palavra: '',
+  dicaVisivel: false,
+  cor: '#1b1626',
+  tamanho: 6,
+  desenhando: false,
+  ultimoX: 0,
+  ultimoY: 0,
+  pontosEu: 0,
+  pontosEla: 0,
+  iaTimer: null
+};
+const gtCanvas = $('#gt-canvas');
+const gtCtx = gtCanvas ? gtCanvas.getContext('2d') : null;
+
+function gtNormalizar(s){
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+function gtLog(autor, texto, acerto=false){
+  const box = $('#gt-msgs'); if(!box) return;
+  const el = document.createElement('div');
+  el.className = 'gt-msg' + (acerto ? ' acerto' : '');
+  el.innerHTML = `<b>${escHtml(autor)}:</b> ${escHtml(texto)}`;
+  box.appendChild(el); box.scrollTop = box.scrollHeight;
+}
+function gtLimparCanvas(enviar=true){
+  if(!gtCtx || !gtCanvas) return;
+  gtCtx.fillStyle = '#ffffff';
+  gtCtx.fillRect(0, 0, gtCanvas.width, gtCanvas.height);
+  if(enviar && net.on) net.evento({ gartic: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'limpar' } });
+}
+function renderGartic(){
+  const modo = $('#gt-modo'); if(modo) modo.textContent = net.on ? `Online • ${net.sala}` : 'Offline vs IA';
+  const placar = $('#gt-placar'); if(placar) placar.textContent = `Pontos — Você: ${gt.pontosEu} | ${ela.nome}: ${gt.pontosEla}`;
+  const palEl = $('#gt-palavra');
+  if(palEl){
+    if(!gt.palavra) palEl.textContent = 'Palavra: •••••';
+    else if(gt.dicaVisivel) palEl.textContent = `Desenhe: ${gt.palavra.toUpperCase()}`;
+    else palEl.textContent = `Palavra: ${'_ '.repeat(gt.palavra.length).trim()} (${gt.palavra.length} letras)`;
+  }
+}
+function gtAgendarChuteIA(){
+  if(gt.iaTimer){ clearTimeout(gt.iaTimer); gt.iaTimer = null; }
+  if(net.on || !gt.aberta || !gt.palavra) return;
+  gt.iaTimer = setTimeout(() => {
+    if(!gt.aberta || net.on || !gt.palavra) return;
+    const candidatos = GT_PALAVRAS.filter(p => p !== gt.palavra);
+    const chute = Math.random() < 0.35 ? gt.palavra : candidatos[Math.floor(Math.random()*candidatos.length)];
+    gtLog(ela.nome, `Chutou "${chute}"...`);
+    if(gtNormalizar(chute) === gtNormalizar(gt.palavra)){
+      gt.pontosEla++;
+      gtLog('🏆', `${ela.nome} acertou a palavra "${gt.palavra}"!`, true);
+      tocarSfxLocal('vitoria');
+      renderGartic();
+    }
+  }, 5500);
+}
+function gtNovaPalavra(enviar=true){
+  gt.palavra = GT_PALAVRAS[Math.floor(Math.random()*GT_PALAVRAS.length)];
+  gt.dicaVisivel = true;
+  gtLimparCanvas(false);
+  gtLog('Sistema', `Nova rodada! Desenhe: ${gt.palavra}`);
+  renderGartic();
+  if(enviar && net.on){
+    net.evento({ gartic: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'nova', palavra: gt.palavra } });
+  } else {
+    gtAgendarChuteIA();
+  }
+}
+function abrirMesaGartic(){
+  gt.aberta = true;
+  $('#mesa-gartic').style.display = 'flex';
+  if(!gt.palavra){
+    gtLimparCanvas(false);
+    gtNovaPalavra(true);
+  } else {
+    renderGartic();
+  }
+}
+function fecharMesaGartic(){
+  gt.aberta = false;
+  $('#mesa-gartic').style.display = 'none';
+  if(gt.iaTimer){ clearTimeout(gt.iaTimer); gt.iaTimer = null; }
+}
+function gtCoord(e){
+  const rect = gtCanvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: ((clientX - rect.left) / rect.width) * gtCanvas.width,
+    y: ((clientY - rect.top) / rect.height) * gtCanvas.height
+  };
+}
+function gtTracar(x1,y1,x2,y2,cor,tam,enviar=true){
+  if(!gtCtx) return;
+  gtCtx.strokeStyle = cor;
+  gtCtx.lineWidth = tam;
+  gtCtx.lineCap = 'round';
+  gtCtx.lineJoin = 'round';
+  gtCtx.beginPath();
+  gtCtx.moveTo(x1,y1);
+  gtCtx.lineTo(x2,y2);
+  gtCtx.stroke();
+  if(enviar && net.on){
+    net.evento({ gartic: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'traco', x1, y1, x2, y2, cor, tam } });
+  }
+}
+function gtReceber(e){
+  if(!e || !e.tipo) return;
+  if(!gt.aberta) abrirMesaGartic();
+  if(e.tipo === 'nova'){
+    gt.palavra = e.palavra || '';
+    gt.dicaVisivel = false;
+    gtLimparCanvas(false);
+    gtLog('Sistema', `${ela.nome} começou um novo desenho! Dê seu palpite.`);
+    renderGartic();
+  } else if(e.tipo === 'limpar'){
+    gtLimparCanvas(false);
+  } else if(e.tipo === 'traco'){
+    gtTracar(e.x1, e.y1, e.x2, e.y2, e.cor || '#1b1626', e.tam || 6, false);
+  } else if(e.tipo === 'palpite'){
+    const acertou = !!e.acerto;
+    if(acerto){
+      gt.pontosEla++;
+      gtLog('🎉', `${ela.nome} acertou "${e.texto}"!`, true);
+      tocarSfxLocal('vitoria');
+    } else {
+      gtLog(ela.nome, e.texto || '');
+    }
+    renderGartic();
+  }
+}
+function gtEnviarPalpite(){
+  const inp = $('#gt-in');
+  const texto = (inp?.value || '').trim();
+  if(!texto) return;
+  inp.value = '';
+  const acertou = !!(gt.palavra && gtNormalizar(texto) === gtNormalizar(gt.palavra));
+  if(acerto){
+    gt.pontosEu++;
+    gtLog('🎉', `Você acertou! Era "${gt.palavra}"!`, true);
+    tocarSfxLocal('vitoria');
+    renderGartic();
+    if(net.on) net.evento({ gartic: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'palpite', texto, acerto: true } });
+  } else {
+    gtLog('Você', texto, false);
+    if(net.on) net.evento({ gartic: { id: `${Date.now()}-${Math.random().toString(36).slice(2,7)}`, tipo: 'palpite', texto, acerto: false } });
+  }
+}
+
+$('#gartic-btn')?.addEventListener('click', abrirMesaGartic);
+$('#gt-fechar')?.addEventListener('click', fecharMesaGartic);
+$('#gt-nova')?.addEventListener('click', () => gtNovaPalavra(true));
+$('#gt-limpar')?.addEventListener('click', () => gtLimparCanvas(true));
+$('#gt-tam')?.addEventListener('input', e => { gt.tamanho = parseInt(e.target.value, 10) || 6; });
+document.querySelectorAll('.gt-color').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.gt-color').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    gt.cor = btn.dataset.cor;
+  });
+});
+$('#gt-enviar')?.addEventListener('click', gtEnviarPalpite);
+$('#gt-in')?.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); gtEnviarPalpite(); } });
+
+if(gtCanvas){
+  const iniciarTraço = e => { e.preventDefault(); gt.desenhando = true; const p = gtCoord(e); gt.ultimoX = p.x; gt.ultimoY = p.y; gtTracar(p.x,p.y,p.x+.1,p.y+.1,gt.cor,gt.tamanho,true); };
+  const moverTraço = e => { if(!gt.desenhando) return; e.preventDefault(); const p = gtCoord(e); gtTracar(gt.ultimoX,gt.ultimoY,p.x,p.y,gt.cor,gt.tamanho,true); gt.ultimoX = p.x; gt.ultimoY = p.y; gtAgendarChuteIA(); };
+  const pararTraço = () => { gt.desenhando = false; };
+  gtCanvas.addEventListener('mousedown', iniciarTraço);
+  gtCanvas.addEventListener('mousemove', moverTraço);
+  addEventListener('mouseup', pararTraço);
+  gtCanvas.addEventListener('touchstart', iniciarTraço, { passive: false });
+  gtCanvas.addEventListener('touchmove', moverTraço, { passive: false });
+  addEventListener('touchend', pararTraço);
+}
+
+const _aplicarGarticOrig = NetworkManager.prototype.aplicar;
+NetworkManager.prototype.aplicar = function(e){
+  _aplicarGarticOrig.call(this, e);
+  if(e && e.gartic){
+    const k = e.gartic.id || `${e.de||''}|gt|${e.gartic.tipo||''}|${e.gartic.x1||''}|${e.gartic.y1||''}`;
+    if(!_eventosMesaVistos.has(k)){ _eventosMesaVistos.add(k); gtReceber(e.gartic); }
+  }
+};
+/* GARTIC_JS_END */
+
+
+
+const clock=new T.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ tvT+=dt;desenhaTV();sincMidia();
+ portas.forEach(p=>{if(p.userData.abrir)p.rotation.y=Math.min(Math.PI/2,p.rotation.y+dt*2.4)});
+ if(destino&&!saindo){const dx=destino.x-eu.r.position.x,dz=destino.z-eu.r.position.z;
+  if(Math.hypot(dx,dz)<.12){destino=null;eu.anda=false;if(pend)iniciar()}else mover(eu,dx,dz,dt)}
+ else{const x=(teclas.d||teclas.arrowright?1:0)-(teclas.a||teclas.arrowleft?1:0),z=(teclas.s||teclas.arrowdown?1:0)-(teclas.w||teclas.arrowup?1:0);
+  if((x||z)&&!ato&&!saindo){destino=pend=null;tvZoom=false;mover(eu,x,z,dt)}else eu.anda=false}
+ if(ato){ato.t+=dt;if(ato.t>=ato.dur){ato=null;if(naMao){naMao.parent.remove(naMao);naMao=null}}}
+ if(net.on){net.tick(dt);net.mover(dt)}
+ else{ela.anda=false;if(!ato&&!saindo){const d=eu.r.position.distanceTo(ela.r.position);
+  if(d>2.4){const p=eu.r.position.clone().lerp(ela.r.position,1.3/d);mover(ela,p.x-ela.r.position.x,p.z-ela.r.position.z,dt)}
+  else virar(ela,Math.atan2(eu.r.position.x-ela.r.position.x,eu.r.position.z-ela.r.position.z))}}
+ pose(eu,t);pose(ela,t);animar(eu,dt);animar(ela,dt);
+ for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t-=dt;q.s.position.y+=q.v*dt;q.s.material.opacity=Math.min(1,q.t);
+  if(q.t<=0){scene.remove(q.s);q.s.material.dispose();parts.splice(i,1)}}
+ const B=$('#balao');
+ if(fala){fala.t-=dt;if(fala.t<=0){fala=null;B.style.display='none'}
+  else{const v=fala.quem.r.position.clone().add(V(0,2.05,0)).project(cam);
+   if(v.z<1){B.style.display='block';B.style.left=(v.x*.5+.5)*innerWidth+'px';B.style.top=(-v.y*.5+.5)*innerHeight+'px'}else B.style.display='none'}}
+ const x=sala===2?60:sala*30,alvoCam=tvZoom&&!sala?V(-1,2.05,-1.55):saindo?cam.position:V(x+(eu.r.position.x-x)*.35,3.1,eu.r.position.z+4.4);
+ const alvoLook=tvZoom&&!sala?V(-1,1.95,-3.92):ato?eu.r.position.clone().lerp(ela.r.position,.5).add(V(0,1.25,0)):V(x+(eu.r.position.x-x)*.45,1.15,eu.r.position.z-1.2);
+ cam.position.lerp(alvoCam,.08);look.lerp(alvoLook,.1);cam.lookAt(look);
+ ren.render(scene,cam);
+})();
+</script>
+
+<script src="./firebase-config.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, set, get, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const provider = new GoogleAuthProvider();
+window.firebaseBridge = {
+  auth,
+  get: async (path) => (await get(ref(db, path))).val(),
+  set: (path, val) => set(ref(db, path), val),
+  push: async (path, val) => { const r = push(ref(db, path)); await set(r, val); return r.key; },
+  remove: (path) => remove(ref(db, path)),
+  listen: (path, cb) => onValue(ref(db, path), (snap) => cb(snap.val()))
+};
+  const fbInput = document.querySelector("#fb");
+  if (fbInput && !fbInput.value && firebaseConfig.databaseURL) {
+    fbInput.value = firebaseConfig.databaseURL;
+  }
+
+  async function garantirPerfilEQuarto(user) {
+    const perfilRef = ref(db, `usuarios/${user.uid}/perfil`);
+    const snapPerfil = await get(perfilRef);
+    if (!snapPerfil.exists()) {
+      await set(perfilRef, { nome: user.displayName || "Jogador", email: user.email || "", cor: eu.cor, tipo: eu.tipo });
+    }
+    const decoRef = ref(db, `quartos/${user.uid}/decoracao`);
+    const snapDeco = await get(decoRef);
+    if (!snapDeco.exists()) {
+      await set(decoRef, {
+        item1: { tipo: "tapete", x: 0, z: 0 },
+        item2: { tipo: "abajur", x: -1.5, z: -1.5 }
+      });
+    }
+  }
+
+  function renderDecoracoesNoQuarto(decoObj) {
+    if (!window.privDecorGrupo || !window.THREE) return;
+    const T = window.THREE, grupo = window.privDecorGrupo;
+    grupo.children.filter((o) => o.userData && o.userData.firebaseDeco).forEach((o) => grupo.remove(o));
+    Object.values(decoObj || {}).forEach((item) => {
+      let mesh;
+      if (item.tipo === "abajur") {
+        mesh = new T.Mesh(new T.CylinderGeometry(0.14, 0.2, 0.55, 16), new T.MeshStandardMaterial({ color: "#ffd88a", roughness: 0.5 }));
+        mesh.position.set(item.x ?? -1.5, 0.3, item.z ?? -1.5);
+      } else {
+        mesh = new T.Mesh(new T.CylinderGeometry(0.85, 0.85, 0.03, 24), new T.MeshStandardMaterial({ color: "#e8b4c8", roughness: 0.9 }));
+        mesh.position.set(item.x ?? 0, 0.02, item.z ?? 0);
+      }
+      mesh.userData.firebaseDeco = true;
+      grupo.add(mesh);
+    });
+  }
+
+  const card = document.querySelector("#modal-conta .conta-card");
+  if (card && !document.querySelector("#google-login-btn")) {
+    const row = document.createElement("div");
+    row.className = "conta-row";
+    row.innerHTML = `
+      <button type="button" id="google-login-btn" style="background:#db4437;flex:1">🔐 Entrar com Google</button>
+      <button type="button" id="google-logout-btn" style="background:#4b3d72">Sair Google</button>
+    `;
+    const statusEl = document.querySelector("#conta-info");
+    if (statusEl) statusEl.insertAdjacentElement("afterend", row);
+
+    document.querySelector("#google-login-btn").addEventListener("click", async () => {
+      try { await signInWithPopup(auth, provider); }
+      catch (err) { if (statusEl) statusEl.textContent = "Erro no login Google: " + (err?.message || err); }
+    });
+    document.querySelector("#google-logout-btn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        if (statusEl) statusEl.textContent = "Sessão Google encerrada.";
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Erro ao sair do Google: " + (err?.message || err);
+      }
+    });
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    window.firebaseUser = user || null;
+    const st = document.querySelector("#st"), info = document.querySelector("#conta-info");
+    if (user) {
+      await garantirPerfilEQuarto(user);
+      eu.nome = user.displayName || eu.nome;
+      if (st) st.textContent = `Google: ${eu.nome}`;
+      if (info) info.textContent = `Logado com Google como ${eu.nome} (UID: ${user.uid.slice(0, 8)}...)`;
+      onValue(ref(db, `quartos/${user.uid}/decoracao`), (snap) => renderDecoracoesNoQuarto(snap.val() || {}));
+    } else {
+      if (st && !net.on) st.textContent = "Offline";
+    }
+  });
+</script>
+
+
+<div id="mesa-qse">
+ <div class="qse-top">
+  <div class="qse-title">🎭 Quem Sou Eu? <span class="qse-badge" id="qse-modo">Offline vs IA</span></div>
+  <div class="qse-badge" id="qse-placar">Pontos — Você: 0 | Dupla: 0</div>
+  <div class="qse-row">
+   <button type="button" id="qse-sortear">🎲 Sortear Rodada</button>
+   <button type="button" id="qse-fechar">✕ Fechar</button>
+  </div>
+ </div>
+ <div class="qse-grid">
+  <div class="qse-card">
+   <h3 style="margin:0">Sua Testa / Personagem Secreto</h3>
+   <div class="qse-word-box">
+    <small style="opacity:.8">A outra pessoa sabe quem você é (ou veja na cola em modo IA):</small>
+    <div class="qse-word" id="qse-meu-secreto">???</div>
+    <button type="button" id="qse-toggle-cola" style="font-size:12px;padding:5px 10px">👁 Mostrar/Ocultar</button>
+   </div>
+   <div class="qse-hints" id="qse-dicas"></div>
+   <div class="qse-row">
+    <button type="button" id="qse-pedir-dica">💡 Pedir Dica</button>
+    <button type="button" id="qse-acertou">✅ Acertei!</button>
+   </div>
+   <div class="qse-row">
+    <input type="text" id="qse-palpite-in" placeholder="Chutar quem eu sou..." maxlength="40">
+    <button type="button" id="qse-palpite-btn">Chutar</button>
+   </div>
+  </div>
+  <div class="qse-card">
+   <h3 style="margin:0">Definir / Perguntas da Rodada</h3>
+   <div class="qse-row">
+    <input type="text" id="qse-definir-in" placeholder="Dar um personagem secreto para a dupla..." maxlength="40">
+    <button type="button" id="qse-definir-btn">Enviar</button>
+   </div>
+   <div class="qse-row">
+    <input type="text" id="qse-pergunta-in" placeholder="Faça uma pergunta de Sim/Não..." maxlength="100">
+    <button type="button" id="qse-perguntar-btn">Perguntar</button>
+   </div>
+   <div class="qse-row">
+    <button type="button" data-qse-ans="Sim!">👍 Sim</button>
+    <button type="button" data-qse-ans="Não!">👎 Não</button>
+    <button type="button" data-qse-ans="Quase lá!">🤔 Quase</button>
+   </div>
+   <div class="qse-log" id="qse-log"></div>
+  </div>
+ </div>
+</div>
+
+
+<div id="mesa-gartic">
+ <div class="gt-top">
+  <div class="gt-title">🎨 Gartic — Cantinho <span class="gt-badge" id="gt-modo">Offline vs IA</span></div>
+  <div class="gt-badge" id="gt-palavra">Palavra: •••••</div>
+  <div class="gt-badge" id="gt-placar">Pontos — Você: 0 | Dupla: 0</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+   <button type="button" id="gt-nova">🎲 Nova Palavra</button>
+   <button type="button" id="gt-fechar">✕ Fechar</button>
+  </div>
+ </div>
+ <div class="gt-body">
+  <div class="gt-board-col">
+   <div class="gt-canvas-wrap">
+    <canvas id="gt-canvas" width="900" height="520"></canvas>
+   </div>
+   <div class="gt-tools">
+    <button type="button" class="gt-color ativo" data-cor="#1b1626" style="background:#1b1626" title="Preto"></button>
+    <button type="button" class="gt-color" data-cor="#e03131" style="background:#e03131" title="Vermelho"></button>
+    <button type="button" class="gt-color" data-cor="#1971c2" style="background:#1971c2" title="Azul"></button>
+    <button type="button" class="gt-color" data-cor="#2f9e44" style="background:#2f9e44" title="Verde"></button>
+    <button type="button" class="gt-color" data-cor="#f59f00" style="background:#f59f00" title="Amarelo"></button>
+    <button type="button" class="gt-color" data-cor="#9c36b5" style="background:#9c36b5" title="Roxo"></button>
+    <button type="button" class="gt-color" data-cor="#ffffff" style="background:#ffffff" title="Borracha"></button>
+    <input type="range" id="gt-tam" min="2" max="24" value="6" title="Espessura" style="width:76px">
+    <button type="button" id="gt-limpar">🧹 Limpar</button>
+   </div>
+  </div>
+  <aside class="gt-side">
+   <div style="font-weight:700;font-size:13px">💬 Palpites &amp; Chat</div>
+   <div class="gt-msgs" id="gt-msgs"></div>
+   <div class="gt-form">
+    <input type="text" id="gt-in" placeholder="Digite seu palpite..." maxlength="60">
+    <button type="button" id="gt-enviar">Chutar</button>
+   </div>
+  </aside>
+ </div>
+</div>
+
+<!-- CONTAS_QUARTOS_SEGUIR_START -->
+<div id="modal-conta">
+ <div class="conta-card">
+  <div class="conta-row" style="justify-content:space-between">
+   <h3>👤 Conta &amp; Quartinhos</h3>
+   <button type="button" id="conta-fechar">✕</button>
+  </div>
+  <div class="conta-status" id="conta-info">Modo visitante (local). Entre com Google ou crie conta local.</div>
+  <div class="conta-row">
+   <input type="text" id="conta-nick" placeholder="Seu apelido (ex.: Luna)" maxlength="24">
+   <input type="password" id="conta-pin" placeholder="PIN / senha (4+ dígitos)" maxlength="24">
+  </div>
+  <div class="conta-row">
+   <button type="button" id="conta-entrar">Entrar</button>
+   <button type="button" id="conta-criar">Criar Conta</button>
+   <button type="button" id="conta-sair">Sair</button>
+  </div>
+  <hr style="border:0;border-top:1px solid #ffffff22;width:100%;margin:2px 0">
+  <h3>🏠 Quartinhos &amp; Visitas</h3>
+  <div class="conta-row">
+   <button type="button" id="ir-meu-quarto">Meu Quartinho</button>
+   <button type="button" id="ir-quarto-dela">Quartinho da Dupla</button>
+   <button type="button" id="ir-sala-jogos">🎲 Sala de Jogos</button>
+  </div>
+  <div class="conta-row">
+   <input type="text" id="visitar-nick" placeholder="Apelido para visitar quartinho">
+   <button type="button" id="btn-visitar-nick">Visitar</button>
+  </div>
+  <div class="conta-list" id="quartos-salvos"></div>
+ </div>
+</div>
+<!-- CONTAS_QUARTOS_SEGUIR_END -->
+</body>
+</html>
