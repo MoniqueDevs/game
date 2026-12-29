@@ -265,7 +265,8 @@ const midias=[0,1,2].map(i=>{const v=document.createElement('video');v.loop=v.pl
 function avisar(s){const a=$('#aviso');a.textContent=s;a.style.display='block';clearTimeout(a.t);a.t=setTimeout(()=>a.style.display='none',6000)}
 function sincMidia(){midias.forEach(({v},i)=>{const on=i===canal&&tocando&&!sala&&$('#yt').style.display!=='flex';if(on&&v.src&&v.paused)v.play().catch(()=>{});else if(!on&&!v.paused)v.pause()});const{v,tx}=midias[canal],m=v.src&&v.videoWidth?tx:tvTex;if(tela.material.map!==m)tela.material.map=m}
 function enviarVideoSala(url,canalNovo=canal){if(!url||url.startsWith('blob:'))return avisar('Para o outro ver, usa um link MP4/WebM público.');net.evento({tipo:'tv_video',url,canal:canalNovo,tocando:true})}
-function desenhaTV(){
+function aplicarVideoSala(d){if(!d||d.tipo!=='tv_video')return;if(typeof d.canal==='number')canal=d.canal;tocando=d.tocando!==false;const item=midias[canal];if(item&&d.url){item.v.src=d.url;item.v.load()}sincMidia()}
+ function desenhaTV(){
  const t=tvT;
  if(canal===0){g.fillStyle='#8fd8ff';g.fillRect(0,0,640,360);circ(550,70,40,'#ffd84d');circ(150,420,190,'#6cc46c');circ(480,440,220,'#55ad60');
   [[200,'#f59b42','Bolinha'],[430,'#b07cf0','Pipoca']].forEach(([x,c,n],i)=>{const y=215-Math.abs(Math.sin(t*3+i*1.5))*25;
