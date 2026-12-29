@@ -470,45 +470,54 @@ function pose(p,t){
  if(a==='beijar')p.boca.scale.set(.5,.5,1);else if(a==='rir')p.boca.scale.set(1.2,1.9,1);else if(fala&&fala.quem===p)p.boca.scale.set(.8,.5+Math.abs(Math.sin(t*14)),1);else p.boca.scale.set(feliz?1.3:1,feliz?1.2:.7,1);
  p.blush.forEach(b=>b.material.opacity=feliz?.8:.25)}
 
-class NetworkManager{
- constructor(){this.on=false;this.t=0}
- status(s){$('#st').textContent=s}
- url(p){return this.base+'/salas/'+this.sala+p+'.json'}
- async req(p,m='GET',d){const r=await fetch(this.url(p),{method:m,body:d===undefined?undefined:JSON.stringify(d),keepalive:m==='DELETE'});if(!r.ok)throw Error(r.status);return r.json()}
- async conectar(criar){if(this.on)return;try{
-  this.base=$('#fb').value.trim().replace(/\/$/,'');
-  const codInput=$('#cod').value.trim().toUpperCase();
-  this.sala=criar?(codInput||Math.random().toString(36).slice(2,8).toUpperCase()):codInput;
-  if(!this.base.startsWith('https://')||!/^[A-Z0-9]{1,12}$/.test(this.sala))return this.status('Informe URL https e código válido');
-  this.papel=criar?'host':'convidado';this.status('Conectando...');
-  if(!criar){const r=await this.req('');if(!r||!r.host)return this.status('Sala não existe');if(r.convidado)return this.status('Sala cheia')}
-  if(!criar){[eu,ela]=[ela,eu]}
-  await this.req('/'+this.papel,'PUT',this.estado());
-  this.on=true;this.dados={};this.vistos=null;destino=pend=ato=null;painel(null);$('#cod').value=this.sala;$('#criar').disabled=$('#entrar').disabled=true;
-  this.es=new EventSource(this.url(''));
-  ['put','patch'].forEach(n=>this.es.addEventListener(n,e=>this.receber(JSON.parse(e.data),n==='patch')));
-  this.es.onerror=()=>this.status('Reconectando...');this.status('Sala '+this.sala+': aguardando');
- }catch(e){this.status('Falha: verifique URL e regras')}}
- receber({path,data},patch){const k=path.split('/').filter(Boolean);
-  if(!k.length)this.dados=patch?Object.assign(this.dados,data):data||{};
-  else{let o=this.dados;k.slice(0,-1).forEach(c=>o=o[c]||(o[c]={}));const u=k[k.length-1];if(data===null)delete o[u];else if(patch)o[u]=Object.assign(o[u]||{},data);else o[u]=data}
-  const ev=this.dados.ev||{};if(!this.vistos)this.vistos=new Set(Object.keys(ev));
-  for(const id in ev)if(!this.vistos.has(id)){this.vistos.add(id);if(ev[id].de!==this.papel)this.aplicar(ev[id])}
-  const r=this.dados[this.papel==='host'?'convidado':'host'];this.status('Sala '+this.sala+(r?': conectados':': aguardando'));
-  if(r){this.r=r;ela.inv=r.inv||{};if(r.cor!==ela.cor||r.tipo!==ela.tipo){ela.cor=r.cor;ela.tipo=r.tipo;vestir(ela)}}else this.r=null}
- aplicar(e){if(e.fala)dizer(ela,e.fala);
-  if(e.porta!==undefined&&e.porta===sala)atravessar(true);
-  if(e.ato){destino=pend=null;tvZoom=false;eu.r.position.set(e.p[2],0,e.p[3]);ela.r.position.set(e.p[0],0,e.p[1]);
-   if(e.ato==='presente')eu.inv[e.item]=(eu.inv[e.item]||0)+1;cena(e.ato,e.item,ela,eu);if(aba==='inv')painel('inv')}
-  if(e.pife)pifeReceber(e.pife)
- }
- estado(){const p=eu.r.position;return{x:+p.x.toFixed(2),z:+p.z.toFixed(2),ry:+eu.r.rotation.y.toFixed(2),anda:!!eu.anda,anim:ato?ato.tipo:eu.anda?'walk':'idle',sala,cor:eu.cor,tipo:eu.tipo,inv:eu.inv}}
- evento(d){if(this.on)this.req('/ev','POST',{...d,de:this.papel}).catch(()=>this.status('Falha ao enviar'))}
- tick(dt){if(!this.on||saindo||(this.t+=dt)<.12||this.ocupado)return;this.t=0;const e=this.estado(),j=JSON.stringify(e);if(j===this.ult)return;
-  this.ocupado=true;this.req('/'+this.papel,'PUT',e).then(()=>this.ult=j).catch(()=>this.status('Falha ao sincronizar')).finally(()=>this.ocupado=false)}
- mover(dt){const r=this.r;ela.anda=false;if(!r||ato||saindo||r.sala!==sala)return;const k=Math.min(1,dt*10),p=ela.r.position;
-  p.x+=(r.x-p.x)*k;p.z+=(r.z-p.z)*k;virar(ela,r.ry);ela.anda=r.anda;if(r.anda)ela.fase+=dt*8}
- sair(){if(this.on)this.req(this.papel==='host'?'':'/convidado','DELETE').catch(()=>{})}
+class NetworkManager {
+  constructor() { this.on = false; this.t = 0; this.unsub = null; this.vistos = new Set(); this.r = null; }
+  status(s) { $('#st').textContent = s; }
+  async req(p, m = 'GET', d) {
+    if (!window.firebaseBridge) throw Error('SDK_NAO_PRONTO');
+    const clean = String(p || '').replace(/^\/+/, '');
+    if (m === 'GET') return window.firebaseBridge.get(`salas/${this.sala}/${clean}`);
+    if (m === 'PUT') return window.firebaseBridge.set(`salas/${this.sala}/${clean}`, d);
+    if (m === 'DELETE') return window.firebaseBridge.remove(`salas/${this.sala}/${clean}`);
+  }
+  async conectar(criar) {
+    if (this.on) return;
+    try {
+      const bridge = window.firebaseBridge;
+      if (!bridge || !bridge.auth.currentUser) return this.status('Entre com Google primeiro');
+      this.sala = (criar ? ($('#cod').value.trim().toUpperCase() || Math.random().toString(36).slice(2, 8).toUpperCase()) : $('#cod').value.trim().toUpperCase());
+      if (!/^[A-Z0-9]{1,12}$/.test(this.sala)) return this.status('Código inválido');
+      this.papel = criar ? 'host' : 'convidado';
+      this.status('Conectando...');
+      const atual = await bridge.get(`salas/${this.sala}`);
+      if (!criar && (!atual || !atual.host)) return this.status('Sala não existe');
+      if (!criar && atual.convidado) return this.status('Sala cheia');
+      if (!criar) [eu, ela] = [ela, eu];
+      await bridge.set(`salas/${this.sala}/${this.papel}`, this.estado());
+      this.on = true; this.dados = atual || {}; this.vistos = new Set(Object.keys(this.dados.ev || {}));
+      $('#cod').value = this.sala; $('#criar').disabled = $('#entrar').disabled = true;
+      this.unsub = bridge.listen(`salas/${this.sala}`, (dados) => {
+        this.dados = dados || {};
+        const ev = this.dados.ev || {};
+        for (const id in ev) if (!this.vistos.has(id)) { this.vistos.add(id); if (ev[id].de !== this.papel) this.aplicar(ev[id]); }
+        const outro = this.dados[this.papel === 'host' ? 'convidado' : 'host'];
+        this.r = outro || null;
+        this.status(`Sala ${this.sala}${outro ? ': conectados' : ': aguardando'}`);
+        if (outro) { ela.inv = outro.inv || {}; if (outro.cor !== ela.cor || outro.tipo !== ela.tipo) { ela.cor = outro.cor; ela.tipo = outro.tipo; vestir(ela); } }
+      });
+      this.status(`Sala ${this.sala}: aguardando`);
+    } catch (e) { this.status('Falha: verifique URL e regras'); }
+  }
+  estado() { const p = eu.r.position; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +eu.r.rotation.y.toFixed(2), anda: !!eu.anda, anim: ato ? ato.tipo : eu.anda ? 'walk' : 'idle', sala, cor: eu.cor, tipo: eu.tipo, inv: eu.inv }; }
+  evento(d) { if (this.on && window.firebaseBridge) window.firebaseBridge.push(`salas/${this.sala}/ev`, { ...d, de: this.papel }).catch(() => this.status('Falha ao enviar')); }
+  tick(dt) {
+    if (!this.on || saindo || (this.t += dt) < .12 || this.ocupado || !window.firebaseBridge) return;
+    this.t = 0; const e = this.estado(), j = JSON.stringify(e); if (j === this.ult) return;
+    this.ocupado = true;
+    window.firebaseBridge.set(`salas/${this.sala}/${this.papel}`, e).then(() => { this.ult = j; }).catch(() => this.status('Falha ao sincronizar')).finally(() => { this.ocupado = false; });
+  }
+  mover(dt) { const r = this.r; ela.anda = false; if (!r || ato || saindo || r.sala !== sala) return; const k = Math.min(1, dt * 10), p = ela.r.position; p.x += (r.x - p.x) * k; p.z += (r.z - p.z) * k; virar(ela, r.ry); ela.anda = r.anda; if (r.anda) ela.fase += dt * 8; }
+  sair() { if (this.on && window.firebaseBridge) { this.unsub?.(); window.firebaseBridge.remove(`salas/${this.sala}/${this.papel}`).catch(() => {}); } }
 }
 const net=new NetworkManager();
 $('#criar').onclick=()=>net.conectar(true);$('#entrar').onclick=()=>net.conectar(false);addEventListener('pagehide',()=>net.sair());
