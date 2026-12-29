@@ -1055,13 +1055,20 @@ const clock=new T.Clock();
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, set, get, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getDatabase(app);
   const provider = new GoogleAuthProvider();
-
+window.firebaseBridge = {
+  auth,
+  get: async (path) => (await get(ref(db, path))).val(),
+  set: (path, val) => set(ref(db, path), val),
+  push: async (path, val) => { const r = push(ref(db, path)); await set(r, val); return r.key; },
+  remove: (path) => remove(ref(db, path)),
+  listen: (path, cb) => onValue(ref(db, path), (snap) => cb(snap.val()))
+};
   const fbInput = document.querySelector("#fb");
   if (fbInput && !fbInput.value && firebaseConfig.databaseURL) {
     fbInput.value = firebaseConfig.databaseURL;
