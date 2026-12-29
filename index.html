@@ -263,8 +263,8 @@ const midias=[0,1,2].map(i=>{const v=document.createElement('video');v.loop=v.pl
  if(location.protocol!=='file:')v.src=`./assets/tv${i+1}.${i===1?'mp3':'mp4'}`;
  const tx=new T.VideoTexture(v);return{v,tx}});
 function avisar(s){const a=$('#aviso');a.textContent=s;a.style.display='block';clearTimeout(a.t);a.t=setTimeout(()=>a.style.display='none',6000)}
-function sincMidia(){midias.forEach(({v},i)=>{const on=i===canal&&tocando&&!sala&&$('#yt').style.display!=='flex';if(on&&v.src&&v.paused)v.play().catch(()=>{});else if(!on&&!v.paused)v.pause()});
- const{v,tx}=midias[canal],m=v.src&&v.videoWidth?tx:tvTex;if(tela.material.map!==m)tela.material.map=m}
+function sincMidia(){midias.forEach(({v},i)=>{const on=i===canal&&tocando&&!sala&&$('#yt').style.display!=='flex';if(on&&v.src&&v.paused)v.play().catch(()=>{});else if(!on&&!v.paused)v.pause()});const{v,tx}=midias[canal],m=v.src&&v.videoWidth?tx:tvTex;if(tela.material.map!==m)tela.material.map=m}
+function enviarVideoSala(url,canalNovo=canal){if(!url||url.startsWith('blob:'))return avisar('Para o outro ver, usa um link MP4/WebM público.');net.evento({tipo:'tv_video',url,canal:canalNovo,tocando:true})}
 function desenhaTV(){
  const t=tvT;
  if(canal===0){g.fillStyle='#8fd8ff';g.fillRect(0,0,640,360);circ(550,70,40,'#ffd84d');circ(150,420,190,'#6cc46c');circ(480,440,220,'#55ad60');
