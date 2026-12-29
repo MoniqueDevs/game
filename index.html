@@ -518,7 +518,8 @@ class NetworkManager {
     window.firebaseBridge.set(`salas/${this.sala}/${this.papel}`, e).then(() => { this.ult = j; }).catch(() => this.status('Falha ao sincronizar')).finally(() => { this.ocupado = false; });
   }
   mover(dt) { const r = this.r; ela.anda = false; if (!r || ato || saindo || r.sala !== sala) return; const k = Math.min(1, dt * 10), p = ela.r.position; p.x += (r.x - p.x) * k; p.z += (r.z - p.z) * k; virar(ela, r.ry); ela.anda = r.anda; if (r.anda) ela.fase += dt * 8; }
-  sair() { if (this.on && window.firebaseBridge) { this.unsub?.(); window.firebaseBridge.remove(`salas/${this.sala}/${this.papel}`).catch(() => {}); } }
+sair() { if (this.on && window.firebaseBridge) { this.unsub?.(); window.firebaseBridge.remove(`salas/${this.sala}/${this.papel}`).catch(() => {}); } }
+  aplicar(e) { if (!e) return; if (e.tipo === 'tv_video') { aplicarVideoSala(e); return; } }
 }
 const net=new NetworkManager();
 $('#criar').onclick=()=>net.conectar(true);$('#entrar').onclick=()=>net.conectar(false);addEventListener('pagehide',()=>net.sair());
